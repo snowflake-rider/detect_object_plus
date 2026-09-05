@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from io import BytesIO
 import json
 import os
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import shlex
 import shutil
 import subprocess
@@ -296,9 +296,9 @@ class SshCodexStoryGenerator:
 
     def _remote_command(self) -> str:
         executable = shlex.quote(self._remote_executable)
-        executable_path = Path(self._remote_executable)
+        executable_path = PurePosixPath(self._remote_executable)
         path_setup = ""
-        if executable_path.parent != Path("."):
+        if executable_path.parent != PurePosixPath("."):
             executable_directory = shlex.quote(str(executable_path.parent))
             path_setup = f"PATH={executable_directory}:$PATH\nexport PATH\n"
         return f"""set -eu

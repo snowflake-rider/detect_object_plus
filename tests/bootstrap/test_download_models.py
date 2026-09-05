@@ -69,8 +69,9 @@ class DownloadModelsTests(unittest.TestCase):
     def test_fails_when_downloader_does_not_create_weights(self) -> None:
         config_path, expected_weights = self._write_config()
 
-        with self.assertRaisesRegex(RuntimeError, str(expected_weights)):
+        with self.assertRaises(RuntimeError) as raised:
             download_required_models(config_path, downloader=lambda destination: "")
+        self.assertIn(str(expected_weights), str(raised.exception))
 
 
 if __name__ == "__main__":
