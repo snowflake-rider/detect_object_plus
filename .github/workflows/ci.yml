@@ -13,7 +13,6 @@ jobs:
     runs-on: ${{ matrix.os }}
     env:
       QT_QPA_PLATFORM: offscreen
-      ODIA_DATA_DIR: ${{ runner.temp }}/odia-data
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -27,6 +26,8 @@ jobs:
       - run: uv run black --check src tests bootstrap/tools benchmarks experiments
       - run: uv run pyflakes src tests bootstrap/tools benchmarks experiments
       - run: uv run python -m unittest discover -v
+        env:
+          ODIA_DATA_DIR: ${{ runner.temp }}/odia-data
       - run: uv build
       - uses: actions/upload-artifact@v4
         with:
