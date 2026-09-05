@@ -9,7 +9,17 @@
 한국어 음성·텍스트로 제어하는 로컬 객체 탐지.
 설정부터 탐지, 중지와 재설정까지 하나의 macOS 앱에서.
 
-**macOS** &nbsp; / &nbsp; **Python 3.11** &nbsp; / &nbsp; **PySide6**
+<p>
+  <a href="https://docs.python.org/3.11/"><img src="docs/assets/badges/python.svg" alt="Python 3.11" /></a>
+  <a href="https://www.apple.com/macos/"><img src="docs/assets/badges/macos.svg" alt="macOS supported" /></a>
+  <a href="https://doc.qt.io/qtforpython-6/"><img src="docs/assets/badges/pyside6.svg" alt="PySide6 6.11.1" /></a>
+</p>
+<p>
+  <a href="https://github.com/ultralytics/ultralytics"><img src="docs/assets/badges/yolo-world.svg" alt="YOLO-World v2" /></a>
+  <a href="https://github.com/openai/whisper"><img src="docs/assets/badges/whisper.svg" alt="Whisper speech recognition" /></a>
+  <a href="https://pytorch.org/"><img src="docs/assets/badges/pytorch.svg" alt="PyTorch 2.13.0" /></a>
+  <a href="https://docs.astral.sh/uv/"><img src="docs/assets/badges/uv.svg" alt="uv package manager" /></a>
+</p>
 
 [빠른 시작](#빠른-시작) · [앱 미리보기](#앱-미리보기) · [사용 방법](#사용-방법) · [개발 문서](#개발-문서) · [macOS CI ↗](https://github.com/snowflake-rider/detect_object_plus/actions/workflows/ci.yml?query=branch%3Amain) · [English](README.en.md)
 
