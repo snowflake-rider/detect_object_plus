@@ -1,4 +1,44 @@
-# 통합 앱 재정비 검증
+# 현재 검증과 이전 기록
+
+## 2차 정비 — 2026-09-05
+
+코드 기준: `1a5b844` (스타일 정렬 `666a496` 포함). macOS Apple Silicon / Python 3.11.
+
+| 검증 | 결과 |
+| --- | --- |
+| 전체 자동 테스트 | 134개 중 133개 통과, macOS에서 Windows 전용 테스트 1개 건너뜀 |
+| 스타일 | 동일한 로컬·CI 명령으로 Black·isort·pyflakes 통과 |
+| 책임 경계 | 생성 중 입력 동결, 최신 명령 재반영, 완료 신호 전 중복 요청 거부, 종료 barrier, 생성자 오류 정리 검사 |
+| 패키지 | wheel/sdist 빌드, 별도 가상환경 설치, 저장소 밖에서 리소스·진입점·단일 창 demo 종료 확인 |
+| 실제 YOLO | bus.jpg 정적 장면에서 person 3개와 bus 1개 탐지; MPS |
+| Whisper | Yuna 합성 한국어 음원에서 `사람과 버스를 찾아줘` 3회 동일하게 인식 |
+| UI 데모 | 실제 앱에서 설정·탐지·명령·중지·재시작·설정 복귀를 재생하고 GIF와 단계 기록 생성 |
+| 실제 입력 | Continuity 카메라에서 프레임 3회 중 2회 수신, 기본 MacBook Air 마이크 1초는 전부 0 |
+
+실제 입력 검사 원본: [hardware-check.json](../evidence/hardware-check.json).
+무음은 장치 고장을 증명하지 않습니다. 사람이 말한 음성의 실시간 종단 간 검증은 미확인입니다.
+Story의 실제 외부 생성 요청은 이 검증에서 실행하지 않았습니다.
+
+| 이번 측정 | 결과 | 범위 |
+| --- | --- | --- |
+| YOLO 로딩 / 첫 추론 | 72.5 / 3753.0 ms | 다운로드 제외, 최초 추론 초기화 포함 |
+| YOLO 반복 추론 중앙값 | 36.84 ms | 3회 warmup 후 정적 사진 10회 |
+| 캐시 전환 / 재인코딩 중앙값 | 0.043 / 11.66 ms | 동일 모델·클래스, 텍스트 인코더 초기화 별도 |
+| Whisper 평균 인식 시간 | 488.4 ms | CPU, 1.73초 합성 음원, warmup 1회 후 3회 |
+| 합성 음원 CER | 0.0 | 한 문장만 평가; 일반적인 음성 정확도가 아님 |
+
+원시 측정은 [portfolio-benchmark.json](../evidence/portfolio-benchmark.json)과
+[speech-fixture.json](../evidence/speech-fixture.json)에 있습니다. 입력·가중치 해시와
+source tree 해시를 포함합니다. 측정 당시 dirty 표시는 문서·증거 파일 작업을 포함합니다.
+다른 기기·시점의 결과와 비교할 때 입력, 버전, warmup, 장치 상태를 맞춰야 합니다.
+
+[데모와 재현 방법](portfolio.md) · [정리 근거](cleanup.md)
+
+아래는 1차 정비 당시의 기록입니다. 당시의 장치 관찰과 측정치를 현재 결과와 구분합니다.
+
+---
+
+# 1차 통합 앱 재정비 기록
 
 검증일: 2026-09-05. 기준 커밋: `4ffbd2f06d7e03e2b53e1c2b8bb5fd7207d85bf3`.
 환경: macOS Apple Silicon, Python 3.11.15, uv lock 환경.
@@ -73,8 +113,7 @@ QT_QPA_PLATFORM=offscreen uv run python -m benchmarks.pipeline
 
 ```bash
 uv sync --locked
-uv run black --check src tests bootstrap/tools benchmarks experiments
-uv run pyflakes src tests bootstrap/tools benchmarks experiments
+uv run python tools/check.py
 QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 uv run detect_obj --demo

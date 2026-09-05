@@ -1,0 +1,23 @@
+{
+  "platform": "macOS-26.6.2-arm64-arm-64bit",
+  "scope": "Input availability only; does not prove recognition accuracy",
+  "camera": {
+    "index": 0,
+    "name": "kafka-iphone Camera",
+    "opened": true,
+    "frames_read": 2,
+    "shape": [
+      1080,
+      1920,
+      3
+    ]
+  },
+  "microphone": {
+    "index": 3,
+    "seconds": 1,
+    "sample_rate": 16000,
+    "peak_amplitude": 0.0,
+    "rms_amplitude": 0.0
+  },
+  "status": "needs_hardware_validation"
+}

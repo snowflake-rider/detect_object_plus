@@ -1,0 +1,58 @@
+{
+  "environment": {
+    "source_tree_sha256": "6fe032a243569e41e266a59e116b51c3284c774101b70c7b6bb0caba25bf3049",
+    "timestamp_utc": "2026-09-05T07:21:10.304084+00:00",
+    "platform": "macOS-26.6.2-arm64-arm-64bit",
+    "machine": "arm64",
+    "python": "3.11.15",
+    "revision": "1a5b844f9b16455d06a830625f8447c746c7cdce",
+    "dirty": true,
+    "packages": {
+      "torch": "2.13.0",
+      "ultralytics": "8.4.107",
+      "PySide6": "6.11.1",
+      "numpy": "2.4.6",
+      "openai-whisper": "20250625"
+    }
+  },
+  "input": "bus.jpg",
+  "scope": "Recorded image replay and optionally a precomputed transcript; no live camera/microphone or Story request",
+  "stages": [
+    {
+      "name": "1 / Settings — recorded fixture, no live devices",
+      "frame": 7
+    },
+    {
+      "name": "2 / Actual YOLO inference on a recorded image",
+      "frame": 15
+    },
+    {
+      "name": "3 / Typed Korean instruction → person",
+      "frame": 27
+    },
+    {
+      "name": "4 / Recorded Whisper result — synthesized Korean voice",
+      "frame": 41
+    },
+    {
+      "name": "5 / Pause — camera worker resources released",
+      "frame": 49
+    },
+    {
+      "name": "6 / Resume — selected targets restored",
+      "frame": 57
+    },
+    {
+      "name": "7 / Reconfigure — returned after all workers stopped",
+      "frame": 65
+    }
+  ],
+  "pixel_sha256": "2df162d11f609be13e311006e2747ff6aedc966f794b2367d75219d68c66016e",
+  "transcript": {
+    "text": "사람과 버스를 찾아줘",
+    "source": "speech-fixture.json"
+  },
+  "shutdown_completed": true,
+  "frames": 66,
+  "fps": 8
+}

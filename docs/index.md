@@ -3,6 +3,8 @@
 - [현재 사용법](../README.md)
 - [설치와 실행](setup.md)
 - [구조·개발·테스트](development/architecture.md)
+- [포트폴리오 사례와 재현](development/portfolio.md)
+- [유지보수와 정리 기준](development/cleanup.md)
 - [검증 결과](development/verification.md)
 - [승인된 재정비 설계](designs/unified-desktop.md)
 - [Story](session-story-prototype.md)

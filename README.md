@@ -68,7 +68,17 @@ uv run detect_obj
 
 </details>
 
+## 재현 가능한 데모
+
+<img src="docs/assets/demo-walkthrough.gif" alt="실제 앱에서 정적 사진 탐지, 한국어 명령, 중지·재시작과 설정 복귀를 실행한 기록" width="100%" />
+
+실제 YOLO와 Whisper 결과를 사용합니다. 사진 한 장의 반복 재생과 합성 음원 인식이며,
+라이브 카메라·마이크 시연은 아닙니다. [설계 선택·측정 조건·재현 방법 →](docs/development/portfolio.md)
+
 ## 앱 미리보기
+
+<details>
+<summary><strong>장치 없이 보는 Simulation 화면</strong></summary>
 
 <img src="docs/development/screenshots/runtime-simulation.png" alt="ODIA 합성 영상 데모. 카메라 영역, 활성 탐지 대상, 텍스트 입력과 Story Crop 패널이 한 창에 배치되어 있습니다." width="100%" />
 
@@ -135,8 +145,9 @@ Codex CLI를 로컬에서 실행한다는 것이 Story 모델 처리까지 오�
 자동 테스트는 앱 전환, 자원 정리, 명령 해석, 모델 경계와 저장·통신 동작을 검사합니다.
 CI는 macOS에서 정적 검사·테스트·패키지 빌드를 실행합니다.
 
-실제 YOLO 모델의 **Apple MPS 합성 입력 추론**을 확인했습니다. 실제 카메라 영상과
-음성 입력의 종단 간 성공은 현재 검증 환경에서 **미확인**입니다.
+실제 YOLO 모델의 **Apple MPS 정적 장면 추론**과 합성 한국어 음원의 Whisper 인식을
+측정했습니다. 실제 카메라 프레임도 수신했지만, 사람이 말한 마이크 입력의 종단 간
+성공은 현재 검증 환경에서 **미확인**입니다.
 실제 장면의 정확도와 성능은 카메라·조명·모델에 따라 별도로 측정해야 합니다.
 
 [검증 결과와 측정 조건 →](docs/development/verification.md)
@@ -147,6 +158,8 @@ CI는 macOS에서 정적 검사·테스트·패키지 빌드를 실행합니다.
 | :--- | :--- |
 | [설치와 실행](docs/setup.md) | macOS 환경 준비, 권한, 모델과 데이터 위치 |
 | [구조와 개발 규칙](docs/development/architecture.md) | 모듈 책임, 작업 수명, 코드 스타일 |
+| [포트폴리오 사례](docs/development/portfolio.md) | 실행 데모, 설계 이유와 재현 가능한 측정 |
+| [유지보수 기준](docs/development/cleanup.md) | 삭제·통합·보존 기록과 변경 규칙 |
 | [검증 기록](docs/development/verification.md) | 자동 검사·합성 입력·실기기 증거 구분 |
 | [Story](docs/session-story-prototype.md) | Crop 선택, Codex 요청과 데이터 흐름 |
 | [분산 실행](docs/distributed/python_module_commands.md) | 별도 Coordinator·Worker 명령 |
@@ -166,7 +179,8 @@ src/odia/
 └── resources/     기본 설정 · 패키지 자료
 
 tests/             자동 테스트
-benchmarks/        반복 가능한 성능 측정
+tools/             공통 품질 검사 · 실제 장치 확인
+benchmarks/        반복 가능한 성능 측정 · 데모 기록
 experiments/       기본 실행과 분리한 실험
 docs/archive/      이전 구현의 학습 자료
 ```
@@ -177,8 +191,7 @@ docs/archive/      이전 구현의 학습 자료
 <summary><strong>개발 검사 실행</strong></summary>
 
 ```bash
-uv run black --check src tests bootstrap/tools benchmarks experiments
-uv run pyflakes src tests bootstrap/tools benchmarks experiments
+uv run python tools/check.py
 QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 ```
