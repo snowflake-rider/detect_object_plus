@@ -1,16 +1,16 @@
 """Capture speech segments and transcribe them on an owned worker thread."""
 
 import logging
-from collections import deque
 import math
 import queue
 import threading
+from collections import deque
 
 import numpy as np
 import sounddevice as sd
 import whisper
 
-from .commands import ObjectCommandParser
+from ..devices.audio import default_input_device_id, input_device_info
 
 logger = logging.getLogger(__name__)
 
@@ -28,40 +28,29 @@ VAD_PRE_ROLL_SECONDS = 0.3
 
 
 class WhisperAudioManager:
-    # | 설정               | 의미               |
-    # | ---------------- | ---------------- |
-    # | `model_name`     | Whisper 모델 이름    |
-    # | `device_id`      | 사용할 마이크 장치 번호    |
-    # | `sample_rate`    | 초당 수집할 오디오 샘플 개수 |
-    # | `channels`       | 입력 오디오 채널 수      |
-    # | `dtype`          | 오디오 샘플 자료형       |
-    # | `block_size`     | 콜백 한 번에 받을 샘플 수  |
-    # | `record_seconds` | 한 번 인식할 음성 길이    |
-    # | `language`       | Whisper가 인식할 언어  |
+    """Capture bounded speech segments and own a transcription worker."""
 
     def __init__(
         self,
-        device_id,
-        model_name=MODEL_NAME,
-        sample_rate=SAMPLE_RATE,
-        channels=CHANNELS,
-        record_seconds=RECORD_SECONDS,
-        is_use_stream=False,
-        block_size=BLOCK_SIZE,
-        language="ko",
-        dtype="float32",
-        vad_threshold=VAD_THRESHOLD,
-        vad_silence_seconds=VAD_SILENCE_SECONDS,
-        vad_min_speech_seconds=VAD_MIN_SPEECH_SECONDS,
-        vad_pre_roll_seconds=VAD_PRE_ROLL_SECONDS,
-    ):
+        device_id: int | None,
+        model_name: str = MODEL_NAME,
+        sample_rate: int = SAMPLE_RATE,
+        channels: int = CHANNELS,
+        record_seconds: float = RECORD_SECONDS,
+        block_size: int = BLOCK_SIZE,
+        language: str = "ko",
+        dtype: str = "float32",
+        vad_threshold: float = VAD_THRESHOLD,
+        vad_silence_seconds: float = VAD_SILENCE_SECONDS,
+        vad_min_speech_seconds: float = VAD_MIN_SPEECH_SECONDS,
+        vad_pre_roll_seconds: float = VAD_PRE_ROLL_SECONDS,
+    ) -> None:
         self.__device_id = device_id
-        self.__whisper_model: whisper.Whisper = None
+        self.__whisper_model: whisper.Whisper | None = None
         self.__model_name = model_name
         self.__sample_rate = sample_rate
         self.__channels = channels
         self.__record_seconds = record_seconds
-        self.__is_use_stream = is_use_stream
         self.__block_size = block_size
         self.__language = language
         self.__dtype = dtype
@@ -95,57 +84,14 @@ class WhisperAudioManager:
         self.__worker_thread: threading.Thread | None = None
         self.__stop_event = threading.Event()
 
-        self.__is_stream_running = False
-
-    # 장치 목록 출력
-    @staticmethod
-    def get_input_devices() -> list[dict]:
-        devices = sd.query_devices()
-
-        input_devices: list[dict] = []
-
-        for device_id, device_info in enumerate(devices):
-            if device_info["max_input_channels"] > 0:
-                input_devices.append(
-                    {
-                        "id": device_id,
-                        "name": device_info["name"],
-                        "hostapi": device_info["hostapi"],
-                        "max_input_channels": device_info["max_input_channels"],
-                        "default_samplerate": device_info["default_samplerate"],
-                        "default_low_input_latency": device_info[
-                            "default_low_input_latency"
-                        ],
-                        "default_high_input_latency": device_info[
-                            "default_high_input_latency"
-                        ],
-                    }
-                )
-        return input_devices
-
-    # device 에서 default 로 설정된 mic
-    @staticmethod
-    def get_default_input_device_id() -> int:
-        default_device = sd.default.device
-        default_input_device_id = default_device[0]
-
-        if default_input_device_id is None:
-            raise RuntimeError("No default device was setted")
-
-        default_input_device_id = int(default_input_device_id)
-        if default_input_device_id < 0:
-            raise RuntimeError("No available input device")
-        return default_input_device_id
-
-    # mic 장치 점검
     def validate_input_device(self, device_id: int) -> None:
         try:
-            device_info = sd.query_devices(device=device_id, kind="input")
-            if self.__channels > device_info["max_input_channels"]:
+            device_info = input_device_info(device_id)
+            if self.__channels > device_info.channels:
                 raise ValueError(
                     f"요청한 채널 수는 {self.__channels}개이지만, "
                     f"장치가 지원하는 최대 입력 채널 수는 "
-                    f"{device_info['max_input_channels']}개입니다."
+                    f"{device_info.channels}개입니다."
                 )
             sd.check_input_settings(
                 device=device_id,
@@ -153,45 +99,18 @@ class WhisperAudioManager:
                 channels=self.__channels,
                 dtype=self.__dtype,
             )
-            logger.debug("finished validation!\n")
+            logger.debug("Validated microphone %s", device_id)
         except sd.PortAudioError as error:
             raise RuntimeError(
                 f"입력 장치 설정을 사용할 수 없습니다: {error}"
             ) from error
 
-    @staticmethod
-    def get_input_device_info(device_id: int) -> dict:
-        try:
-            device_info = sd.query_devices(
-                device=device_id,
-                kind="input",
-            )
-        except (sd.PortAudioError, ValueError) as error:
-            raise ValueError(f"입력 장치 {device_id}를 찾을 수 없습니다.") from error
-
-        return dict(device_info)
-
-    # 선택한 mic 장비 상세 정보 설정해주는 method
-    def select_input_device(self) -> dict:
-        if self.__device_id is None:
-            self.__device_id = self.get_default_input_device_id()
-        self.validate_input_device(self.__device_id)
-        device_info = self.get_input_device_info(self.__device_id)
-        self.__device_id = self.__device_id
-        logger.debug(
-            f"선택한 마이크: id={self.__device_id}, "
-            f"name={device_info['name']}, "
-            f"sample_rate={self.__sample_rate}"
-        )
-        return device_info
-
-    # create stream
     def create_stream(self) -> None:
         if self.__device_id is None:
-            raise RuntimeError("입력 장치가 선택되지 않았습니다")
+            self.__device_id = default_input_device_id()
         if self.__stream is not None:
             raise RuntimeError("입력 스트림이 이미 생성되어 있습니다")
-        device_info = self.select_input_device()
+        self.validate_input_device(self.__device_id)
         self.__stream = sd.InputStream(
             device=self.__device_id,
             samplerate=self.__sample_rate,
@@ -200,9 +119,8 @@ class WhisperAudioManager:
             blocksize=self.__block_size,
             callback=self._audio_callback,
         )
-        logger.debug(f"마이크 스트림 생성 완료: {device_info['name']}")
+        logger.debug("Created microphone stream for device %s", self.__device_id)
 
-    # start stream
     def start_stream(self) -> None:
         if self.__stream is None:
             self.create_stream()
@@ -234,11 +152,6 @@ class WhisperAudioManager:
             self.__is_running = False
 
         logger.debug("마이크 입력 스트림을 닫았습니다.")
-
-    # Audio Input Stream
-
-    # stream callback
-    # indata : 각 체널의 frame data (np array) 오디오 signal 의 진폭값을 나타냄
 
     def _audio_callback(
         self,
@@ -340,14 +253,12 @@ class WhisperAudioManager:
             audio = audio[:, 0]
         return audio.astype(np.float32, copy=False)
 
-    # load whisper model
     def load_model(self) -> None:
         if self.__whisper_model is not None:
-            logger.debug("이미 로드되어져 있습니다\n")
+            logger.debug("Whisper model already loaded")
             return
         self.__whisper_model = whisper.load_model(name=self.__model_name, device="cpu")
 
-    # transcribe
     def transcribe_audio(
         self,
         audio: np.ndarray,
@@ -369,9 +280,6 @@ class WhisperAudioManager:
         )
         return result["text"].strip()
 
-    # ---------------------------------------
-    # --------worker thread-------
-    # ---------------------------------------
     def _worker(self) -> None:
         logger.debug("start Audio worker")
         while not self.__stop_event.is_set():
@@ -391,10 +299,9 @@ class WhisperAudioManager:
                     continue
                 logger.debug(f"Whisper 인식 결과: {text}")
                 self._put_latest_result(text)
-            except Exception as error:
+            except Exception:
                 if self.__stop_event.is_set():
                     break
-                logger.debug(f"Audio worker 오류: {error}")
                 logger.exception("Audio processing failed")
         logger.debug("Audio worker 를 종료했습니다")
 
@@ -434,10 +341,6 @@ class WhisperAudioManager:
             self.__worker_thread.join()
         self.__worker_thread = None
 
-    # --------------------------------------------------
-    # Main thread에서 결과 가져오기
-    # --------------------------------------------------
-
     def get_transcribed_text(
         self,
         timeout: float | None = None,
@@ -448,9 +351,6 @@ class WhisperAudioManager:
         except queue.Empty:
             return None
 
-    # --------------------------------------------------
-    # 통합 시작/종료
-    # --------------------------------------------------
     @staticmethod
     def _clear_queue(
         target_queue: queue.Queue,
@@ -478,64 +378,3 @@ class WhisperAudioManager:
                 finally:
                     self._clear_queue(self.__audio_queue)
                     self._clear_queue(self.__result_queue)
-
-
-def main() -> None:
-    manager: WhisperAudioManager | None = None
-
-    try:
-        devices = WhisperAudioManager.get_input_devices()
-
-        for device in devices:
-            logger.debug(device)
-
-        device_id = int(input("마이크 device id를 입력하세요: "))
-
-        manager = WhisperAudioManager(
-            device_id=device_id,
-            model_name="base",
-            sample_rate=16000,
-            channels=1,
-            block_size=1024,
-            record_seconds=5,
-            language="ko",
-        )
-
-        manager.start()
-
-        logger.debug("음성 인식을 시작합니다.")
-        logger.debug("종료하려면 Ctrl+C를 누르세요.")
-        with ObjectCommandParser() as text_manager:
-            while True:
-                text = manager.get_transcribed_text(timeout=0.5)
-
-                if text is not None:
-                    logger.debug("\n========== 음성 인식 결과 ==========")
-                    logger.debug(f"텍스트: {text}")
-
-                    detected_classes = text_manager.extract(text)
-                    if not detected_classes:
-                        logger.debug("YOLO 클래스: 일치하는 클래스가 없습니다.")
-                        continue
-
-                    logger.debug("========== YOLO 클래스 ==========")
-                    for detected in detected_classes:
-                        logger.debug(
-                            f"한국어={detected.korean_word}, "
-                            f"class_name={detected.yolo_class}, "
-                            f"class_id={detected.index}"
-                        )
-
-    except KeyboardInterrupt:
-        logger.debug("\n사용자가 프로그램을 종료했습니다.")
-
-    except Exception as error:
-        logger.debug(f"오류 발생: {error}")
-
-    finally:
-        if manager is not None:
-            manager.close()
-
-
-if __name__ == "__main__":
-    main()

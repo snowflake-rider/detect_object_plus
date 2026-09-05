@@ -3,8 +3,8 @@
 from __future__ import annotations
 
 import os
-from types import SimpleNamespace
 import unittest
+from types import SimpleNamespace
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
@@ -12,17 +12,15 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QLineEdit, QPushButton
 
+from odia.desktop.fake_video import FakeVideoStream
+from odia.desktop.runtime_window import RuntimeWindow
 from odia.devices.audio import (
     AudioInput,
     AudioInputInfo,
-    AudioOutput,
-    AudioOutputInfo,
 )
 from odia.devices.camera import Camera
 from odia.devices.context import Context
 from odia.devices.environment import Environment
-from odia.desktop.fake_video import FakeVideoStream
-from odia.desktop.runtime_window import RuntimeWindow
 from odia.models.catalog import ModelSelection
 
 
@@ -91,7 +89,6 @@ class RuntimeWindowTests(unittest.TestCase):
             environment=Environment("Darwin", "25", "arm64", "3.11"),
             camera=Camera(SimpleNamespace(index=3, name="Studio Camera", backend=1200)),
             audio_input=AudioInput(AudioInputInfo(4, "Studio Microphone", 1, 48000.0)),
-            audio_output=AudioOutput(AudioOutputInfo(5, "Studio Speakers", 2, 48000.0)),
             models=ModelSelection(voice_id="whisper_tiny_ko"),
         )
         configured_window = RuntimeWindow(
@@ -108,7 +105,7 @@ class RuntimeWindowTests(unittest.TestCase):
         )
         self.assertEqual(
             configured_window.findChild(QLabel, "audio-device-summary").text(),
-            "MIC  Studio Microphone     •     OUTPUT  Studio Speakers",
+            "MIC  Studio Microphone",
         )
         self.assertEqual(
             configured_window.findChild(QLabel, "yolo-model").text(),
@@ -210,7 +207,6 @@ class RuntimeWindowTests(unittest.TestCase):
             environment=Environment("Darwin", "25", "arm64", "3.11"),
             camera=Camera(SimpleNamespace(index=3, name="Studio Camera", backend=1200)),
             audio_input=AudioInput(AudioInputInfo(4, "Studio Microphone", 1, 48000.0)),
-            audio_output=AudioOutput(AudioOutputInfo(5, "Studio Speakers", 2, 48000.0)),
             models=ModelSelection(voice_id="whisper_tiny_ko"),
         )
         text_window = RuntimeWindow(

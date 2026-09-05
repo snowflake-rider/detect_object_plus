@@ -1,4 +1,4 @@
-"""Discover and store selected audio input and output devices."""
+"""Discover microphones and provide typed device information."""
 
 from __future__ import annotations
 
@@ -11,7 +11,6 @@ import sounddevice as sd
 class AudioInputInfo:
     """Information needed to identify and open one audio input device."""
 
-    # This index is the value sounddevice expects when opening an input stream.
     index: int
     name: str
     channels: int
@@ -23,8 +22,6 @@ class AudioInput:
 
     def __init__(self, info: AudioInputInfo) -> None:
         """Save the selected audio input information for this program run."""
-        # Nothing is written to a file, so the user chooses again after the
-        # program exits and starts a new run.
         self.info = info
 
     @staticmethod
@@ -41,52 +38,31 @@ class AudioInput:
             if input_channels == 0:
                 continue
 
-            inputs.append(
-                AudioInputInfo(
-                    index=index,
-                    name=str(device["name"]),
-                    channels=input_channels,
-                    samplerate=float(device["default_samplerate"]),
-                )
-            )
+            inputs.append(_input_info(index, device))
 
         return inputs
 
 
-@dataclass(frozen=True)
-class AudioOutputInfo:
-    """Information needed to identify and open one audio output device."""
+def _input_info(index: int, device: dict) -> AudioInputInfo:
+    return AudioInputInfo(
+        index,
+        str(device["name"]),
+        int(device["max_input_channels"]),
+        float(device["default_samplerate"]),
+    )
 
-    index: int
-    name: str
-    channels: int
-    samplerate: float
+
+def input_device_info(index: int) -> AudioInputInfo:
+    """Query current device capabilities before opening a microphone."""
+    try:
+        return _input_info(index, dict(sd.query_devices(device=index, kind="input")))
+    except (sd.PortAudioError, ValueError) as error:
+        raise ValueError(f"Input device {index} is unavailable: {error}") from error
 
 
-class AudioOutput:
-    """Store the audio output selected for one application run."""
-
-    def __init__(self, info: AudioOutputInfo) -> None:
-        """Save the selected audio output information for this program run."""
-        self.info = info
-
-    @staticmethod
-    def list_devices() -> list[AudioOutputInfo]:
-        """Return every device that can play audio."""
-        outputs: list[AudioOutputInfo] = []
-
-        for index, device in enumerate(sd.query_devices()):
-            output_channels = int(device["max_output_channels"])
-            if output_channels == 0:
-                continue
-
-            outputs.append(
-                AudioOutputInfo(
-                    index=index,
-                    name=str(device["name"]),
-                    channels=output_channels,
-                    samplerate=float(device["default_samplerate"]),
-                )
-            )
-
-        return outputs
+def default_input_device_id() -> int:
+    """Resolve the current system microphone, rejecting the no-device sentinel."""
+    index = sd.default.device[0]
+    if index is None or int(index) < 0:
+        raise RuntimeError("No default input device is available.")
+    return int(index)

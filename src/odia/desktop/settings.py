@@ -1,24 +1,25 @@
 """Device discovery and persistent setup within the desktop application."""
 
 from __future__ import annotations
+
+import json
 from collections.abc import Callable
 from dataclasses import dataclass
-import json
 
 from cv2_enumerate_cameras.camera_info import CameraInfo
 from PySide6.QtCore import QObject, QSettings, QThread, Signal
 from PySide6.QtWidgets import (
-    QWidget,
-    QVBoxLayout,
-    QFormLayout,
-    QLabel,
     QComboBox,
-    QPushButton,
+    QFormLayout,
     QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
 )
 
-from ..devices.audio import AudioInputInfo
 from ..devices import AudioInput, Camera, Context, Environment
+from ..devices.audio import AudioInputInfo
 from ..models.catalog import ModelSelection, list_model_options
 
 

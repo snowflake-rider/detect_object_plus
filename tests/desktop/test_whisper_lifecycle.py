@@ -1,10 +1,10 @@
 """Exercise voice worker ownership with controlled blocking operations."""
 
-from pathlib import Path
 import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 
 from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import QApplication
@@ -124,7 +124,7 @@ class WhisperLifecycleTests(unittest.TestCase):
                 stream, _ = self.make_stream([manager])
                 runtime = window.runtime
                 stream.setParent(runtime)
-                runtime._whisper_stream = stream
+                runtime.session.voice = stream
                 window.show()
                 stream.start()
                 if phase == "cleanup":

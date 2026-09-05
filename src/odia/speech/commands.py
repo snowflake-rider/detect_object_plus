@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
 import json
-from pathlib import Path
 import re
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Self
 
 
@@ -137,12 +137,3 @@ class ObjectCommandParser:
         for _, detected in positioned_classes:
             unique.setdefault(detected.yolo_class, detected)
         return list(unique.values())
-
-
-if __name__ == "__main__":
-    try:
-        with ObjectCommandParser() as manager:
-            class_list = manager.extract("백팩을 맨 사람")
-            print(class_list)
-    except Exception as e:
-        print(e)

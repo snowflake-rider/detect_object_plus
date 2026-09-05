@@ -1,9 +1,8 @@
 """Tests for the distributed Whisper node."""
 
 import sys
-from types import SimpleNamespace
-from types import ModuleType
 import unittest
+from types import ModuleType, SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 from odia.distributed import whisper_node

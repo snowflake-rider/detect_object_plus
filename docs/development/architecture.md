@@ -9,7 +9,10 @@ detect_obj / python -m odia
       -> DiscoveryWorker -> devices (camera, optional microphone)
       -> QSettings (saved scalar selections)
       -> validated Context
-  -> desktop.runtime_window.RuntimeWindow
+  -> desktop.runtime_window.RuntimeWindow (composition + shutdown barrier)
+      -> RuntimeView (widgets + intent signals)
+      -> RuntimeSession (parser + camera/voice ownership)
+      -> StoryController (crop + generation ownership)
       -> camera worker -> models.YoloWorldDetector
       -> speech worker -> WhisperAudioManager -> ObjectCommandParser
       -> latest-command queue -> active detector classes
@@ -17,8 +20,9 @@ detect_obj / python -m odia
   -> request_stop -> asynchronous completion -> settings or exit
 ```
 
-ApplicationWindow owns setup/runtime replacement. RuntimeWindow owns its workers
-until they finish. Settings values never stand in for open device handles.
+ApplicationWindow owns setup/runtime replacement. RuntimeSession owns local workers;
+StoryController owns the optional generation worker until its finished callback runs.
+RuntimeWindow emits shutdown_complete only when both controllers have released work. Settings values never stand in for open device handles.
 Qt UI methods must not call `QThread.wait()` or join a processing thread.
 A native model operation may finish after stop is requested; display Stopping and
 retain ownership until completion. Never terminate a thread to simulate cleanup.
@@ -42,7 +46,7 @@ It is not a second launch mode in the desktop application.
 
 ## 코드 규칙
 
-- Python 3.11, UTF-8, Black 기본 88열 형식.
+- Python 3.11, UTF-8, Black 기본 88열 형식, isort의 Black 호환 import 정렬.
 - 모듈·함수·변수는 snake_case, 클래스는 PascalCase, 상수는 UPPER_SNAKE_CASE.
 - 공개 함수의 입출력·비동기 경계에는 타입과 짧은 docstring을 작성합니다.
 - 주석은 비자명한 제약과 이유를 설명합니다. 구문 설명은 학습 문서에 둡니다.
@@ -54,8 +58,7 @@ It is not a second launch mode in the desktop application.
 
 ```bash
 uv sync --locked
-uv run black --check src tests bootstrap/tools benchmarks experiments
-uv run pyflakes src tests bootstrap/tools benchmarks experiments
+uv run python tools/check.py
 QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 ```
@@ -76,3 +79,17 @@ TUI·Classic 앱 진입점과 비활성 Conda/메뉴 구현을 제거했습니�
 
 소스 설치가 지원되는 배포 방식입니다. CI는 wheel/sdist를 빌드해 검사하지만
 PyPI 공개나 서명한 OS 설치 프로그램 배포는 수행하지 않습니다.
+
+## 선택 기능과 실험
+
+Story는 명시적인 사용자 요청으로 실행하는 선택 기능입니다. 생성 중에는 입력
+manifest를 동결하고 새 crop·instruction 기록을 잠시 중단합니다. 로컬 탐지 대상
+변경은 계속 가능합니다. 생성 완료 신호가 처리되면 기록을 재개합니다.
+분산 명령은 보존된 실험 경로이며 기본 macOS 앱 실행에는 관여하지 않습니다.
+
+기본 개발 환경은 `uv sync --locked`이며 Notebook 실험이 필요할 때만
+`uv sync --locked --group notebooks`를 실행합니다.
+정리 의사결정과 반복 절차는 [유지보수 기준](cleanup.md)을 참고합니다.
+
+생성 중 들어온 명령은 최신 한 건을 보관했다가 완료 시 기록에 반영합니다.
+따라서 생성 이후의 Crop 선택은 마지막 탐지 목표와 다시 일치합니다.

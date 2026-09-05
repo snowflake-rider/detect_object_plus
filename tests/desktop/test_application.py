@@ -1,13 +1,15 @@
 """Single-window start, retry, reconfigure and asynchronous shutdown contracts."""
 
-from pathlib import Path
 import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest.mock import patch
+
 from PySide6.QtCore import QSettings, QTimer
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
+
 from odia.desktop.app import ApplicationWindow
 from odia.desktop.fake_video import FakeVideoStream
 from odia.desktop.runtime_window import RuntimeWindow
@@ -59,12 +61,16 @@ class ApplicationTests(unittest.TestCase):
         first = self.window.runtime
         self.assertIsNotNone(first)
         self.assertIs(self.window.pages.currentWidget(), first)
-        self.assertIsNone(first._whisper_stream)
+        self.assertIsNone(first.session.voice)
         self.window.start_session(None)
         self.assertIs(self.window.runtime, first)
+        stopped = []
+        first.shutdown_complete.connect(
+            lambda: stopped.append(not first.video_stream.is_running)
+        )
         first.reconfigure_requested.emit()
         wait_until(lambda: self.window.runtime is None and self.panel.worker is None)
-        self.assertFalse(first.video_stream.is_running)
+        self.assertEqual(stopped, [True])
         self.panel.start_session()
         self.assertIsNotNone(self.window.runtime)
         self.assertIsNot(self.window.runtime, first)
@@ -112,7 +118,8 @@ class ApplicationTests(unittest.TestCase):
 
         runtime = self.window.runtime
         worker = StoryWorker(SlowStory(), Path(self.tmp.name), parent=runtime)
-        runtime._story_worker = worker
+        runtime.story._story_worker = worker
+        worker.finished.connect(runtime.story._story_worker_finished)
         worker.start()
         wait_until(entered.is_set)
         heartbeat = []

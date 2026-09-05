@@ -1,10 +1,11 @@
 """Installed-package resources and writable data directory contracts."""
 
-from importlib.resources import files
-from pathlib import Path
 import tempfile
 import unittest
+from importlib.resources import files
+from pathlib import Path
 from unittest.mock import patch
+
 from odia.models.model_config import configured_yolo_world_weights_path
 from odia.paths import data_directory
 
@@ -24,7 +25,6 @@ class ResourceTests(unittest.TestCase):
     def test_package_contains_configuration_style_and_dictionaries(self):
         for path in (
             "resources/models.toml",
-            "resources/cat_meow.wav",
             "desktop/theme.qss",
             "speech/class_names.json",
             "speech/korean_class_names.json",

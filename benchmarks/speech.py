@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import argparse
 import gc
+import hashlib
+import json
 import re
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -23,10 +27,10 @@ REFERENCE_TEXT = "폰과 사람을 찾아줘"
 BENCHMARK_REPEAT = 3
 
 
-def record_audio() -> np.ndarray:
+def record_audio(reference: str = REFERENCE_TEXT) -> np.ndarray:
     """Record one reference utterance shared by every model benchmark."""
     print(f"\n{RECORD_SECONDS}초 동안 녹음합니다.")
-    print(f'다음 문장을 말해보세요: "{REFERENCE_TEXT}"')
+    print(f'다음 문장을 말해보세요: "{reference}"')
 
     audio = sd.rec(
         frames=int(RECORD_SECONDS * SAMPLE_RATE),
@@ -117,6 +121,9 @@ def benchmark_model(
     model_name: str,
     audio: np.ndarray,
     device: str,
+    *,
+    reference: str = REFERENCE_TEXT,
+    repetitions: int = BENCHMARK_REPEAT,
 ) -> dict[str, Any]:
     """Load, warm up, and repeatedly benchmark one Whisper checkpoint."""
     print("\n" + "=" * 60)
@@ -146,7 +153,7 @@ def benchmark_model(
         inference_times: list[float] = []
         recognized_texts: list[str] = []
 
-        for repeat_index in range(BENCHMARK_REPEAT):
+        for repeat_index in range(repetitions):
             synchronize_device(device)
             started_at = time.perf_counter()
             result = model.transcribe(
@@ -177,9 +184,13 @@ def benchmark_model(
             "load_time": load_time,
             "average_inference_time": average_inference_time,
             "minimum_inference_time": minimum_inference_time,
-            "real_time_factor": average_inference_time / RECORD_SECONDS,
-            "cer": calculate_cer(REFERENCE_TEXT, final_text),
+            "real_time_factor": average_inference_time / (len(audio) / SAMPLE_RATE),
+            "cer": calculate_cer(reference, final_text),
             "text": final_text,
+            "recognized_texts": recognized_texts,
+            "inference_seconds": inference_times,
+            "audio_seconds": len(audio) / SAMPLE_RATE,
+            "warmup_calls": 1,
         }
     finally:
         if model is not None:
@@ -216,27 +227,64 @@ def print_summary(results: list[dict[str, Any]]) -> None:
 
 
 def main() -> None:
-    """Record one phrase and compare every configured Whisper model."""
+    """Compare checkpoints on a shared recording or explicitly supplied fixture."""
+    from benchmarks.evaluate import environment
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--audio", type=Path, help="Local audio fixture; omitted opens the microphone"
+    )
+    parser.add_argument("--reference", default=REFERENCE_TEXT)
+    parser.add_argument(
+        "--models", nargs="+", default=MODEL_NAMES, choices=whisper.available_models()
+    )
+    parser.add_argument("--repeat", type=int, default=BENCHMARK_REPEAT)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    if args.repeat < 1:
+        parser.error("--repeat must be positive")
     device = select_device()
-    print(f"측정 장치: {device}")
-    print(f"비교 모델: {MODEL_NAMES}")
-
-    audio = record_audio()
-    results: list[dict[str, Any]] = []
-
-    for model_name in MODEL_NAMES:
+    audio = (
+        whisper.load_audio(str(args.audio))
+        if args.audio
+        else record_audio(args.reference)
+    )
+    if len(audio) == 0 or float(np.max(np.abs(audio))) < 0.001:
+        parser.error(
+            "Audio input is empty or silent; no accuracy measurement is possible"
+        )
+    results = []
+    failures = []
+    for model_name in args.models:
         try:
             results.append(
                 benchmark_model(
-                    model_name=model_name,
-                    audio=audio,
-                    device=device,
+                    model_name,
+                    audio,
+                    device,
+                    reference=args.reference,
+                    repetitions=args.repeat,
                 )
             )
         except Exception as error:
-            print(f"{model_name} 모델 측정 실패: " f"{type(error).__name__}: {error}")
-
+            failures.append({"model": model_name, "error": str(error)})
+            print(f"{model_name}: {error}")
     print_summary(results)
+    if args.output:
+        report = {
+            "environment": environment(),
+            "device": device,
+            "input": args.audio.name if args.audio else "microphone recording",
+            "audio_sha256": hashlib.sha256(audio.tobytes()).hexdigest(),
+            "reference": args.reference,
+            "results": results,
+            "failures": failures,
+            "scope": "One utterance, not representative recognition accuracy",
+        }
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
+    if failures:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

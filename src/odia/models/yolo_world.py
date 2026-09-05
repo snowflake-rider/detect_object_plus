@@ -46,11 +46,11 @@ class YoloWorldDetector:
         ):
             raise ValueError("image_size must contain two positive integers")
 
-        logger.debug(f"model path:{self._model_path}\n")
+        logger.debug("Model path: %s", self._model_path)
         self._device_info: DeviceInfo = DeviceSelector.select()
         self._model: YOLOWorld | None = None
         self._class_embedding_cache: dict[str, torch.Tensor] = {}
-        logger.debug("manager initialized..\n")
+        logger.debug("Detector configured")
 
     @property
     def is_loaded(self) -> bool:
@@ -82,7 +82,7 @@ class YoloWorldDetector:
     def set_classes(self, classes: Sequence[str]) -> None:
         """Normalize and apply the object classes the model should detect."""
         self.__classes = self._normalize_classes(classes)
-        self._model.set_classes(self.__classes)
+        self._require_model().set_classes(self.__classes)
 
     def cache_class_embeddings(self, classes: Sequence[str]) -> None:
         """Create class embeddings once and retain CPU copies for fast reuse."""
@@ -207,7 +207,7 @@ class YoloWorldDetector:
 
     def __enter__(self) -> Self:
         """Load the model when entering a context-manager block."""
-        logger.debug("loading weight file\n")
+        logger.debug("Loading model weights")
         self.load()
         return self
 
@@ -244,15 +244,3 @@ class YoloWorldDetector:
             raise ValueError("탐지 클래스가 최소 하나 이상 필요합니다.")
 
         return normalized
-
-
-if __name__ == "__main__":
-    try:
-        with YoloWorldDetector(confidence=0.45) as manager:
-            logger.debug("manager")
-            result = manager.predict("./image.png", ["cat"])
-            logger.debug(result[0].boxes)
-        # manager = YoloWorldDetector(confidence=0.45)
-        # manager.load()
-    except (ValueError, RuntimeError) as e:
-        logger.debug(e)
