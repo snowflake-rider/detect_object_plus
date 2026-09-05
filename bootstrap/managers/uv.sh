@@ -100,4 +100,4 @@ echo
 echo "Environment ready. Starting ODIA..."
 
 # exec replaces this setup process with the ODIA process.
-exec "${uv_command}" run --no-dev odia
+exec "${uv_command}" run --no-dev detect_obj

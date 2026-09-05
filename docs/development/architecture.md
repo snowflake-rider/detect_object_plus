@@ -3,7 +3,7 @@
 ## 실행 흐름
 
 ```text
-odia / python -m odia
+detect_obj / python -m odia
   -> desktop.app.ApplicationWindow
   -> desktop.settings.SettingsPanel
       -> DiscoveryWorker -> devices (camera, optional microphone)
@@ -73,7 +73,8 @@ uv run python -m unittest discover -v
 ## 패키지 이름 변경
 
 이전 `detect_objects` import와 `python -m detect_objects`는 `odia`로 변경했습니다.
-실행 명령 `odia`, `odia-cluster`, `odia-coordinator`, `odia-worker`는 유지됩니다.
+데스크톱 실행 명령은 `detect_obj`입니다. 분산 명령 `odia-cluster`,
+`odia-coordinator`, `odia-worker`는 유지됩니다.
 TUI·Classic 앱 진입점과 비활성 Conda/메뉴 구현을 제거했습니다.
 이전 코드는 Git의 `4ffbd2f`에서 확인할 수 있습니다.
 

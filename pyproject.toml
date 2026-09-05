@@ -23,7 +23,7 @@ dependencies = [
 ]
 
 [project.scripts]
-odia = "odia.main:main"
+detect_obj = "odia.main:main"
 odia-cluster = "odia.distributed.client:main"
 odia-coordinator = "odia.distributed.coordinator:main"
 odia-worker = "odia.distributed.worker:main"

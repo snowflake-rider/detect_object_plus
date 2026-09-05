@@ -113,7 +113,7 @@ class SetupSelectorTests(unittest.TestCase):
             encoding="utf-8"
         )
         self.assertIn("sync --locked --no-dev", manager)
-        self.assertIn("run --no-dev odia", manager)
+        self.assertIn("run --no-dev detect_obj", manager)
 
     def test_mandatory_desktop_dependencies(self) -> None:
         with (PROJECT_ROOT / "pyproject.toml").open("rb") as project_file:
@@ -168,7 +168,7 @@ class SetupSelectorTests(unittest.TestCase):
         self.assertIn("Invoke-WebRequest", script)
         self.assertIn("Environment ready. Starting ODIA", script)
         self.assertIn('@("sync", "--locked", "--no-dev")', script)
-        self.assertIn("run --no-dev odia", script)
+        self.assertIn("run --no-dev detect_obj", script)
 
 
 if __name__ == "__main__":

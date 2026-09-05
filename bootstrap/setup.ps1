@@ -99,7 +99,7 @@ function Start-WithUv {
 
     Write-Host
     Write-Host "Environment ready. Starting ODIA..."
-    & $UvCommand run --no-dev odia
+    & $UvCommand run --no-dev detect_obj
     exit $LASTEXITCODE
 }
 

@@ -14,7 +14,7 @@ git clone https://github.com/snowflake-rider/detect_object_plus.git odia
 cd odia
 uv sync --locked
 uv run python -m bootstrap.tools.download_models
-uv run odia
+uv run detect_obj
 ```
 
 앱 안에서 카메라와 모델을 선택하고 **Start detection**을 누르세요.
@@ -22,7 +22,7 @@ uv run odia
 누르면 Whisper 모델을 준비하고 녹음을 시작합니다. 첫 모델 다운로드에는 인터넷이
 필요합니다. 모델을 받은 후 객체 탐지와 음성 인식은 로컬에서 실행합니다.
 
-장치 없이 화면을 확인하려면 `uv run odia --demo`를 사용하세요.
+장치 없이 화면을 확인하려면 `uv run detect_obj --demo`를 사용하세요.
 이 모드는 합성 영상이며 실제 객체 탐지 결과가 아닙니다.
 
 ## 사용 흐름

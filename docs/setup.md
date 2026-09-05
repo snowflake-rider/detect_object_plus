@@ -7,7 +7,7 @@ Python 3.11과 uv를 사용합니다. 저장소 루트에서 실행하세요.
 ```bash
 uv sync --locked
 uv run python -m bootstrap.tools.download_models
-uv run odia
+uv run detect_obj
 ```
 
 기존 자동 설치 진입점도 사용할 수 있습니다.
@@ -27,7 +27,7 @@ Qt/OpenGL 시스템 라이브러리가 필요할 수 있습니다. Ubuntu CI에�
 ```powershell
 uv sync --locked
 uv run python -m bootstrap.tools.download_models
-uv run odia
+uv run detect_obj
 ```
 
 자동 설치는 `powershell -ExecutionPolicy Bypass -File .\bootstrap\setup.ps1 -Manager uv`입니다.
@@ -50,7 +50,7 @@ Mic Resume을 누를 때 시작합니다. Whisper 모델이 없으면 첫 시작
 이전 세션 파일은 자동으로 삭제하거나 이동하지 않습니다.
 
 ```bash
-ODIA_DATA_DIR="$PWD/.odia/data" uv run odia
+ODIA_DATA_DIR="$PWD/.odia/data" uv run detect_obj
 ```
 
 다운로드 명령에도 동일한 `ODIA_DATA_DIR`을 지정해야 합니다.

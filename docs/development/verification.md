@@ -77,8 +77,8 @@ uv run black --check src tests bootstrap/tools benchmarks experiments
 uv run pyflakes src tests bootstrap/tools benchmarks experiments
 QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
-uv run odia --demo
-uv run odia
+uv run detect_obj --demo
+uv run detect_obj
 ```
 
 실제 사용 환경에서 카메라 프레임과 음성이 들어오는 상태로 `사람과 자전거를 찾아줘`

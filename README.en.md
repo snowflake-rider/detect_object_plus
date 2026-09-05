@@ -12,13 +12,13 @@ git clone https://github.com/snowflake-rider/detect_object_plus.git odia
 cd odia
 uv sync --locked
 uv run python -m bootstrap.tools.download_models
-uv run odia
+uv run detect_obj
 ```
 
 Requires Python 3.11. Choose a camera and models in the app. Microphone input is
 optional; use typed commands with the microphone set to Off. Press Mic Resume to
 load Whisper and listen. Initial model downloads require internet access.
-`uv run odia --demo` provides synthetic video without opening devices or running AI.
+`uv run detect_obj --demo` provides synthetic video without opening devices or running AI.
 
 Settings remembers selections and reconciles camera identity with connected devices.
 A missing saved camera requires a new selection. Use Settings from the runtime to
