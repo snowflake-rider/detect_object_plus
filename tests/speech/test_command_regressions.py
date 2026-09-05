@@ -1,6 +1,7 @@
 """Regression cases for supported object grammar and false-positive prevention."""
 
 import unittest
+
 from odia.speech.commands import ObjectCommandParser
 
 

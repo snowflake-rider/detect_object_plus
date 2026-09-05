@@ -114,6 +114,7 @@ if __name__ == "__main__":
 class DetectorFailureTests(unittest.TestCase):
     def test_failed_cache_preparation_releases_partially_loaded_model(self):
         from unittest.mock import Mock
+
         from odia.desktop.yolo_detection import YoloDetector
 
         manager = Mock()

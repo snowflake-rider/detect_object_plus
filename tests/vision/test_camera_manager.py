@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from threading import Event
 import unittest
+from threading import Event
 from unittest.mock import MagicMock, patch
 
 import numpy as np

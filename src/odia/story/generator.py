@@ -2,16 +2,16 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
-from dataclasses import dataclass
-from io import BytesIO
 import json
 import os
-from pathlib import Path, PurePosixPath
 import shlex
 import shutil
 import subprocess
 import tarfile
+from collections.abc import Callable
+from dataclasses import dataclass
+from io import BytesIO
+from pathlib import Path, PurePosixPath
 from typing import Any, Protocol
 
 

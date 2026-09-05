@@ -1,6 +1,7 @@
 """Launch ODIA's single desktop application."""
 
 from __future__ import annotations
+
 import argparse
 import logging
 

@@ -2,8 +2,8 @@
 
 import queue
 import sys
-from types import ModuleType
 import unittest
+from types import ModuleType
 from unittest.mock import MagicMock, patch
 
 from odia.distributed import yolo_node

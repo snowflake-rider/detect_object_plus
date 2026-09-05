@@ -1,7 +1,7 @@
 """Communication shared by the YOLO and Whisper machines."""
 
-from collections.abc import Callable
 import json
+from collections.abc import Callable
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from threading import Event
 from urllib.request import Request, urlopen

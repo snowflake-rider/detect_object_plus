@@ -9,8 +9,8 @@ import queue
 import threading
 import time
 
-from .comm import receive_classes
 from ..speech.commands import ObjectCommandParser
+from .comm import receive_classes
 
 
 def update_classes(

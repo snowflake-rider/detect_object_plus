@@ -1,8 +1,8 @@
 """End-to-end tests for coordinator, client, and pull worker."""
 
-from threading import Thread
 import time
 import unittest
+from threading import Thread
 
 from odia.distributed.client import ClusterClient, ClusterHTTPError
 from odia.distributed.coordinator import CoordinatorServer

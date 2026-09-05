@@ -6,8 +6,8 @@ Korean speech into YOLO class names and sends them to the YOLO machine.
 
 import argparse
 
-from .comm import send_classes
 from ..speech.commands import ObjectCommandParser
+from .comm import send_classes
 
 
 def process_transcript(

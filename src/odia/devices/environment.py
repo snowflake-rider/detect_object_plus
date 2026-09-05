@@ -29,8 +29,6 @@ class Environment:
             release=platform.release(),
             machine=platform.machine(),
             python=platform.python_version(),
-            # TODO: get_raspberry_pi_model() — 파이 연결하면 채운다.
-            #       그때까지는 어느 보드든 None.
             rpi=None,
         )
 

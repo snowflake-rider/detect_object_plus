@@ -2,9 +2,9 @@
 
 import json
 import socket
-from threading import Event, Thread
 import time
 import unittest
+from threading import Event, Thread
 from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen

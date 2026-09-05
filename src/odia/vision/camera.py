@@ -8,8 +8,8 @@ user presses ``q``.
 import argparse
 import logging
 import platform
-import threading
 import queue
+import threading
 import time
 from typing import TYPE_CHECKING
 

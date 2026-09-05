@@ -2,6 +2,7 @@
 
 import unittest
 from unittest.mock import patch
+
 from odia.models.device_selector import DeviceSelector
 
 

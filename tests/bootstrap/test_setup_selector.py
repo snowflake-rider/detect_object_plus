@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import os
-from pathlib import Path
 import subprocess
 import tempfile
 import tomllib
 import unittest
+from pathlib import Path
 
 from bootstrap.tools.verify_environment import REQUIRED_MODULES
 

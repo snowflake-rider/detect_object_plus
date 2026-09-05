@@ -1,21 +1,23 @@
 """User-visible setup behavior without touching hardware or real preferences."""
 
-from pathlib import Path
-from types import SimpleNamespace
 import tempfile
 import time
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
+
 from PySide6.QtCore import QSettings
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from odia.devices.audio import AudioInputInfo
+
 from odia.desktop.settings import (
     DeviceSnapshot,
     SettingsPanel,
     camera_identity,
     discover_devices,
 )
+from odia.devices.audio import AudioInputInfo
 
 CAMERA = SimpleNamespace(index=0, name="Test camera", path="camera-1", backend=1200)
 MIC = AudioInputInfo(1, "Test microphone", 1, 48000)

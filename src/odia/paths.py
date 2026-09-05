@@ -1,7 +1,7 @@
 """Separate installed resources from writable application data."""
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 
 def data_directory() -> Path:
