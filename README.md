@@ -1,14 +1,34 @@
-# ODIA
+<div align="center">
 
-한국어 음성 또는 텍스트로 탐지 대상을 선택하는 로컬 객체 탐지 앱입니다.
-**설정 → 탐지 → 중지 → 설정 변경**을 하나의 PySide6 창에서 진행합니다.
-현재 지원·개발·CI 검증 대상은 **macOS**입니다.
+<h1><img src="docs/assets/odia-banner.svg" alt="ODIA — 한국어 음성과 텍스트로 탐지 대상을 선택하는 macOS 앱" width="100%" /></h1>
 
-[English](README.en.md) · [설치](docs/setup.md) · [구조와 개발](docs/development/architecture.md) · [검증 결과](docs/development/verification.md)
+<br />
+
+**찾고 싶은 대상을 말하면, 화면 속 탐지가 바뀝니다.**
+
+한국어 음성·텍스트로 제어하는 로컬 객체 탐지.
+설정부터 탐지, 중지와 재설정까지 하나의 macOS 앱에서.
+
+**macOS** &nbsp; / &nbsp; **Python 3.11** &nbsp; / &nbsp; **PySide6**
+
+[빠른 시작](#빠른-시작) · [앱 미리보기](#앱-미리보기) · [사용 방법](#사용-방법) · [개발 문서](#개발-문서) · [macOS CI ↗](https://github.com/snowflake-rider/detect_object_plus/actions/workflows/ci.yml?query=branch%3Amain) · [English](README.en.md)
+
+</div>
+
+---
+
+## 하나의 창, 세 가지 흐름
+
+| 선택하기 | 찾아보기 | 기록하기 |
+| :--- | :--- | :--- |
+| 카메라와 모델을 고르고 마지막 설정을 복원합니다. | 말하거나 입력해 탐지 대상을 바꿉니다. 마이크는 선택 사항입니다. | 탐지한 객체의 Crop을 모으고, 원할 때 Story로 연결합니다. |
+
+**현재 지원·개발·CI 대상은 macOS입니다.** YOLO-World와 Whisper는 모델 다운로드 후
+로컬에서 추론합니다. 선택 기능인 Story는 인증된 Codex CLI를 통해 이미지와 이벤트를 전달합니다.
 
 ## 빠른 시작
 
-Python 3.11과 [uv](https://docs.astral.sh/uv/)를 사용합니다.
+**준비물** — macOS · Python 3.11 · [uv](https://docs.astral.sh/uv/) · 카메라
 
 ```bash
 git clone https://github.com/snowflake-rider/detect_object_plus.git odia
@@ -18,55 +38,133 @@ uv run python -m bootstrap.tools.download_models
 uv run detect_obj
 ```
 
-앱 안에서 카메라와 모델을 선택하고 **Start detection**을 누르세요.
-마이크를 `Off`로 두면 텍스트 명령만 사용합니다. 음성 사용 시 **Mic Resume**을
-누르면 Whisper 모델을 준비하고 녹음을 시작합니다. 첫 모델 다운로드에는 인터넷이
-필요합니다. 모델을 받은 후 객체 탐지와 음성 인식은 로컬에서 실행합니다.
+앱에서 카메라와 모델을 선택한 뒤 **Start detection**을 누르세요.
+마이크를 `Off`로 두면 텍스트만으로 사용할 수 있습니다.
 
-장치 없이 화면을 확인하려면 `uv run detect_obj --demo`를 사용하세요.
-이 모드는 합성 영상이며 실제 객체 탐지 결과가 아닙니다.
+> **먼저 화면만 둘러보고 싶다면**
+>
+> `uv run detect_obj --demo`
+>
+> 장치를 열지 않는 합성 영상 모드입니다. 실제 객체 탐지를 수행하지 않습니다.
 
-## 사용 흐름
+<details>
+<summary><strong>설치·권한·첫 모델 다운로드</strong></summary>
 
-1. **설정:** 카메라·마이크·YOLO·Whisper 모델 선택. 마지막 선택을 저장합니다.
-2. **탐지:** `사람과 자전거를 찾아줘` 또는 `person and bicycle` 입력.
-3. **일시 중지:** Camera Pause / Mic Pause. 작업이 끝난 뒤 다시 시작할 수 있습니다.
-4. **재설정:** Settings를 누르면 실행 자원을 정리한 다음 설정 화면으로 돌아갑니다.
-5. **세션 스토리:** 탐지한 Crop을 선택해 선택적으로 Codex에 전달합니다.
+- 첫 모델 다운로드에는 인터넷이 필요합니다.
+- 음성 입력은 **Mic Resume**을 누를 때 모델을 준비하고 녹음을 시작합니다.
+- macOS에서 앱을 실행한 Python/터미널에 카메라·마이크 접근을 허용하세요.
+- 자동 설치는 `./bootstrap/setup.sh uv`로 실행할 수 있습니다.
+- 모델 경로 이관과 장치 오류 복구는 [설치 가이드](docs/setup.md)에 정리했습니다.
 
-저장한 장치가 사라지면 앱에서 다시 선택합니다. 카메라 접근이 실패하면 운영체제
-권한과 다른 앱의 사용 여부를 확인한 뒤 재시도하세요. 작업을 정리하는 동안에는
-`Stopping…`을 표시하며 창의 이벤트 처리를 계속합니다.
+</details>
 
-## 지원 범위
+## 앱 미리보기
 
-- 지원하는 객체명은 [한국어 사전](src/odia/speech/korean_class_names.json)과
-  [영어 클래스](src/odia/speech/class_names.json)에 정의돼 있습니다.
-- YOLO-World의 활성 클래스를 실행 중 변경합니다. 임의의 문장 의미 전체를
-  이해하거나 사전에 없는 모든 객체를 탐지하는 기능은 아닙니다.
-- `책상`을 `책`으로 오인하지 않습니다. 부정·제외 명령(`사람 말고 의자`,
-  `사람은 찾지 마`, `without person`)은 명시적으로 거절하며 기존 대상을 유지합니다.
-- 인식 결과는 추정입니다. 실제 카메라·조명·모델별 정확도는 별도 측정해야 합니다.
-- 분산 Coordinator/Worker 도구는 별도 명령으로 유지합니다.
-  [분산 실행](docs/distributed/python_module_commands.md)을 참고하세요.
+<img src="docs/development/screenshots/runtime-simulation.png" alt="ODIA 합성 영상 데모. 카메라 영역, 활성 탐지 대상, 텍스트 입력과 Story Crop 패널이 한 창에 배치되어 있습니다." width="100%" />
 
-## 파일과 설정
+<p align="center"><sub>실제 Qt 앱의 <strong>Simulation</strong> 화면입니다. 카메라 탐지 결과를 보여주는 사진은 아닙니다.</sub></p>
 
-- `src/odia/`: 앱, 장치 검색, 비전, 음성, Story, 분산 처리 코드
-- `tests/`: 하위 시스템과 앱 흐름의 unittest 테스트
-- `benchmarks/`: 성능·음성 정확도 측정
-- `experiments/`: 제품 기본 실행 경로와 분리한 실험
-- `docs/archive/`: 이전 구현의 학습 자료와 체크리스트
+<details>
+<summary><strong>장치·모델 설정 화면 보기</strong></summary>
 
-다운로드한 YOLO 모델과 Story 파일은 기본적으로 `~/.odia/`에 저장합니다.
-`ODIA_DATA_DIR`로 위치를 바꿀 수 있습니다. UI 선택값은 Qt의 OS별 사용자 설정
-저장소에 저장하며, 카메라는 저장된 이름/경로를 현재 장치 목록과 대조합니다.
+<br />
+<img src="docs/development/screenshots/setup.png" alt="카메라, 선택적 마이크, YOLO와 Whisper 모델을 고르는 ODIA 설정 화면. 테스트 장치 목록을 사용했습니다." width="100%" />
 
-Story는 선택한 이미지와 이벤트를 인증된 Codex CLI에 전달하는 선택 기능입니다.
-CLI를 로컬에서 실행한다는 것이 모델 처리까지 오프라인이라는 뜻은 아닙니다.
-[Story 동작과 데이터 흐름](docs/session-story-prototype.md)을 확인하세요.
+테스트 장치 목록으로 렌더링한 화면입니다. 저장한 장치를 찾을 수 없으면 현재 연결된 장치를 다시 선택합니다.
 
-## 개발 검사
+</details>
+
+## 사용 방법
+
+| 단계 | 할 일 | 앱의 동작 |
+| :--- | :--- | :--- |
+| **01 · 설정** | 카메라·모델, 선택적으로 마이크를 고릅니다. | 마지막 선택을 저장하고 연결된 장치와 대조합니다. |
+| **02 · 탐지** | `사람과 자전거를 찾아줘` 또는 `person and bicycle`을 입력합니다. | 지원하는 객체명을 추출해 활성 탐지 클래스를 바꿉니다. |
+| **03 · 일시 중지** | **Camera Pause** / **Mic Pause**를 누릅니다. | 현재 작업을 정리한 뒤 다시 시작할 수 있습니다. |
+| **04 · 재설정** | **Settings**를 누릅니다. | 실행 자원을 정리한 다음 같은 창의 설정 화면으로 돌아갑니다. |
+| **05 · Story** | 탐지한 Crop을 선택하고 **Story**를 누릅니다. | 선택한 이미지와 이벤트로 짧은 이야기를 요청합니다. |
+
+정리 중에는 `Stopping…`을 표시하며 창의 이벤트 처리를 계속합니다.
+카메라 접근이 실패하면 macOS 권한과 다른 앱의 사용 여부를 확인한 뒤 재시도하세요.
+
+### 명령은 어떻게 해석하나요?
+
+| 입력 | 처리 |
+| :--- | :--- |
+| `사람과 자전거를 찾아줘` | `person`, `bicycle`을 선택합니다. |
+| `person and bicycle` | 영어 클래스명으로도 같은 대상을 선택합니다. |
+| `책상` | 부분문자열인 `책`으로 잘못 선택하지 않습니다. |
+| `사람 말고 의자` · `사람은 찾지 마` · `without person` | 부정·제외 명령을 거절하고 기존 대상을 유지합니다. |
+
+지원 객체는 [한국어 사전](src/odia/speech/korean_class_names.json)과
+[영어 클래스](src/odia/speech/class_names.json)에 정의돼 있습니다.
+임의의 문장 의미 전체를 이해하거나 모든 종류의 객체를 탐지하는 기능은 아닙니다.
+
+## 로컬 추론과 데이터
+
+```text
+음성 또는 텍스트 → 객체명 해석 → 탐지 대상 변경 → YOLO-World
+                                                    ↓
+                                              영상 · 객체 Crop
+                                                    ↓ 선택 시
+                                               Codex Story
+```
+
+| 항목 | 저장·처리 위치 |
+| :--- | :--- |
+| 객체 탐지 · 음성 인식 | 모델 다운로드 후 로컬에서 실행 |
+| YOLO 모델 · Story 파일 | 기본 `~/.odia/` · `ODIA_DATA_DIR`로 변경 가능 |
+| 장치·모델 선택값 | Qt의 macOS 사용자 설정 저장소 |
+| 선택적 Story | 선택한 이미지·이벤트를 인증된 Codex CLI에 전달 |
+
+Codex CLI를 로컬에서 실행한다는 것이 Story 모델 처리까지 오프라인이라는 뜻은 아닙니다.
+자세한 전송·저장 흐름은 [Story 문서](docs/session-story-prototype.md)를 참고하세요.
+
+### 검증 상태
+
+자동 테스트는 앱 전환, 자원 정리, 명령 해석, 모델 경계와 저장·통신 동작을 검사합니다.
+CI는 macOS에서 정적 검사·테스트·패키지 빌드를 실행합니다.
+
+실제 YOLO 모델의 **Apple MPS 합성 입력 추론**을 확인했습니다. 실제 카메라 영상과
+음성 입력의 종단 간 성공은 현재 검증 환경에서 **미확인**입니다.
+실제 장면의 정확도와 성능은 카메라·조명·모델에 따라 별도로 측정해야 합니다.
+
+[검증 결과와 측정 조건 →](docs/development/verification.md)
+
+## 개발 문서
+
+| 문서 | 내용 |
+| :--- | :--- |
+| [설치와 실행](docs/setup.md) | macOS 환경 준비, 권한, 모델과 데이터 위치 |
+| [구조와 개발 규칙](docs/development/architecture.md) | 모듈 책임, 작업 수명, 코드 스타일 |
+| [검증 기록](docs/development/verification.md) | 자동 검사·합성 입력·실기기 증거 구분 |
+| [Story](docs/session-story-prototype.md) | Crop 선택, Codex 요청과 데이터 흐름 |
+| [분산 실행](docs/distributed/python_module_commands.md) | 별도 Coordinator·Worker 명령 |
+| [문서 모음](docs/index.md) | 전체 문서와 이전 구조의 학습 자료 |
+
+<details>
+<summary><strong>프로젝트 구조</strong></summary>
+
+```text
+src/odia/
+├── desktop/       앱 화면 · 설정 · 작업 연결
+├── devices/       장치 검색 · 선택값
+├── models/        모델 로딩 · 추론 · 장치 선택
+├── speech/        오디오 처리 · 객체 명령 해석
+├── story/         Crop · 이벤트 · 이야기 생성
+├── distributed/   분산 통신 · 실행
+└── resources/     기본 설정 · 패키지 자료
+
+tests/             자동 테스트
+benchmarks/        반복 가능한 성능 측정
+experiments/       기본 실행과 분리한 실험
+docs/archive/      이전 구현의 학습 자료
+```
+
+</details>
+
+<details>
+<summary><strong>개발 검사 실행</strong></summary>
 
 ```bash
 uv run black --check src tests bootstrap/tools benchmarks experiments
@@ -75,6 +173,8 @@ QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 ```
 
-macOS 개발 환경과 CI 범위는 [개발 가이드](docs/development/architecture.md)에
-있습니다. 자동 테스트의 합성 입력 검증과 실제 하드웨어 검증은
-[검증 기록](docs/development/verification.md)에서 구분합니다.
+</details>
+
+---
+
+<p align="center"><sub>ODIA · Voice to vision on macOS.</sub></p>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" fill="none" role="img" aria-labelledby="title description">
+  <title id="title">ODIA — Voice to vision, on your Mac</title>
+  <desc id="description">A dark banner with the ODIA wordmark, an amber accent, and a schematic object-selection frame. Decorative illustration, not a detection result.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" y1="0" x2="1200" y2="360" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#101820"/>
+      <stop offset="1" stop-color="#171B24"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientTransform="translate(930 150) rotate(90) scale(240 320)" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EBA344" stop-opacity=".12"/>
+      <stop offset="1" stop-color="#EBA344" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="1" fill="#718096" fill-opacity=".17"/>
+    </pattern>
+  </defs>
+  <rect x=".5" y=".5" width="1199" height="359" rx="22" fill="url(#background)" stroke="#303B47"/>
+  <rect x="640" y="16" width="540" height="328" rx="16" fill="url(#grid)"/>
+  <rect x="640" y="16" width="540" height="328" rx="16" fill="url(#glow)"/>
+  <rect x="56" y="48" width="4" height="22" rx="2" fill="#FFB547"/>
+  <text x="76" y="64" fill="#A5B2C2" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="600" letter-spacing="3">VOICE TO VISION</text>
+  <text x="52" y="171" fill="#F6F4EF" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="88" font-weight="800" letter-spacing="-4">ODIA<tspan fill="#FFB547">.</tspan></text>
+  <text x="57" y="219" fill="#D8DFE7" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="25" font-weight="400">Say it. Find it. On your Mac.</text>
+  <path d="M57 254H553" stroke="#303B47"/>
+  <text x="57" y="289" fill="#9CAABB" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="500" letter-spacing="1">macOS  /  LOCAL INFERENCE  /  VOICE + TEXT</text>
+  <rect x="710" y="49" width="425" height="260" rx="15" fill="#10151C" stroke="#384450"/>
+  <circle cx="733" cy="71" r="3" fill="#5FCF9A"/>
+  <text x="746" y="75" fill="#90A1B5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="10" letter-spacing="1.5">OBJECT SELECTION</text>
+  <path d="M710 90H1135" stroke="#28333E"/>
+  <ellipse cx="919" cy="229" rx="113" ry="14" fill="#202A35"/>
+  <circle cx="898" cy="147" r="22" fill="#334153"/>
+  <path d="M864 214V193C864 173 879 163 898 163C917 163 932 173 932 193V214" fill="#334153"/>
+  <rect x="963" y="181" width="42" height="39" rx="7" fill="#465060"/>
+  <path d="M1005 190H1013C1028 190 1028 212 1013 212H1005" stroke="#465060" stroke-width="6"/>
+  <path d="M848 145V117H875M923 117H948V145M948 204V233H921M876 233H848V205" stroke="#FFB547" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="848" y="100" width="66" height="20" rx="4" fill="#FFB547"/>
+  <text x="856" y="114" fill="#202020" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="11" font-weight="700">person</text>
+  <rect x="732" y="258" width="381" height="31" rx="6" fill="#1A232E" stroke="#2D3A49"/>
+  <text x="745" y="278" fill="#FFB547" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12">&gt;</text>
+  <text x="764" y="278" fill="#CFD8E4" font-family="ui-monospace, SFMono-Regular, Consolas, monospace" font-size="12">uv run detect_obj</text>
+</svg>
