@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from detect_objects.models.model_config import (
+from odia.models.model_config import (
     DEFAULT_MODELS_CONFIG_PATH,
     configured_yolo_world_weights_path,
 )

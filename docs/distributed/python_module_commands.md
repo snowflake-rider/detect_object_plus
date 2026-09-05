@@ -5,36 +5,36 @@
 The terminal showed:
 
 ```text
-ModuleNotFoundError: No module named 'detect_objects'
+ModuleNotFoundError: No module named 'odia'
 ```
 
 The `(base)` environment used Miniconda Python 3.14. This project uses Python
 3.11 and stores its package inside the `src` directory:
 
 ```text
-detect_objects/                         project directory
+odia/                         project directory
 └── src/
-    └── detect_objects/                 Python package
+    └── odia/                 Python package
         └── distributed/                subpackage
             └── whisper_node.py         module
 ```
 
 The base Python did not have this package installed, so it could not find
-`detect_objects`.
+`odia`.
 
 ## What `python -m` means
 
 `-m` means **run a Python module**.
 
 ```shell
-python -m detect_objects.distributed.whisper_node
+python -m odia.distributed.whisper_node
 ```
 
 Python reads the dotted name from left to right:
 
 | Name | Meaning |
 | --- | --- |
-| `detect_objects` | Main package |
+| `odia` | Main package |
 | `distributed` | Subpackage inside it |
 | `whisper_node` | `whisper_node.py` module |
 
@@ -52,7 +52,7 @@ Run the command from the project directory with `uv run`. `uv` selects the
 project's Python 3.11 environment and makes the local package available.
 
 ```shell
-uv run python -m detect_objects.distributed.whisper_node \
+uv run python -m odia.distributed.whisper_node \
   --yolo-address http://192.168.1.10:8000 \
   --microphone-id 4 \
   --model-name medium
@@ -64,7 +64,7 @@ The backslash (`\`) tells the shell that the command continues on the next
 line. The same command can be written on one line:
 
 ```shell
-uv run python -m detect_objects.distributed.whisper_node --yolo-address http://192.168.1.10:8000 --microphone-id 4 --model-name medium
+uv run python -m odia.distributed.whisper_node --yolo-address http://192.168.1.10:8000 --microphone-id 4 --model-name medium
 ```
 
 ## YOLO-machine command
@@ -72,7 +72,7 @@ uv run python -m detect_objects.distributed.whisper_node --yolo-address http://1
 Run this on the machine with the camera:
 
 ```shell
-uv run python -m detect_objects.distributed.yolo_node \
+uv run python -m odia.distributed.yolo_node \
   --host 0.0.0.0 \
   --port 8000 \
   --camera-index 0
@@ -110,7 +110,7 @@ Instead of writing `uv run` each time, activate the project environment:
 
 ```shell
 source .venv/bin/activate
-python -m detect_objects.distributed.whisper_node --help
+python -m odia.distributed.whisper_node --help
 ```
 
 The prompt should show the project environment instead of `(base)`. Run
@@ -122,6 +122,6 @@ Use `--help` to confirm that Python can find the module without starting a
 microphone, camera, or model:
 
 ```shell
-uv run python -m detect_objects.distributed.whisper_node --help
-uv run python -m detect_objects.distributed.yolo_node --help
+uv run python -m odia.distributed.whisper_node --help
+uv run python -m odia.distributed.yolo_node --help
 ```

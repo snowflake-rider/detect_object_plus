@@ -5,14 +5,14 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from detect_objects.models import (
+from odia.models import (
     DEFAULT_VISION_MODEL_ID,
     DEFAULT_VOICE_MODEL_ID,
     ModelSelection,
     get_model_option,
     list_model_options,
 )
-from detect_objects.models.factory import (
+from odia.models.factory import (
     create_vision_manager,
     create_voice_manager,
 )
@@ -43,16 +43,14 @@ class ModelCatalogTests(unittest.TestCase):
 
 
 class ModelFactoryTests(unittest.TestCase):
-    @patch("detect_objects.models.yolo_world_module.YOLO_World_Manager")
+    @patch("odia.models.yolo_world.YoloWorldDetector")
     def test_creates_default_vision_manager(self, manager_class) -> None:
         manager = create_vision_manager(DEFAULT_VISION_MODEL_ID)
 
         self.assertIs(manager, manager_class.return_value)
         manager_class.assert_called_once_with()
 
-    @patch(
-        "detect_objects.voice_text_convert.mic_whisper_manager.Whisper_Audio_Manager"
-    )
+    @patch("odia.speech.whisper.WhisperAudioManager")
     def test_creates_selected_whisper_variant(self, manager_class) -> None:
         manager = create_voice_manager("whisper_tiny_ko", device_id=7)
 

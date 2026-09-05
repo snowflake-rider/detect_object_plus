@@ -35,50 +35,6 @@ function Invoke-Program {
     }
 }
 
-# Find Conda on PATH or in its usual Windows installation directories.
-function Find-Conda {
-    foreach ($Name in @("conda.exe", "conda.bat")) {
-        $Command = Get-Command $Name -ErrorAction SilentlyContinue
-        if ($null -ne $Command) {
-            return $Command.Source
-        }
-    }
-
-    $CommonPaths = @(
-        (Join-Path $env:USERPROFILE "miniconda3\Scripts\conda.exe"),
-        (Join-Path $env:USERPROFILE "miniconda3\condabin\conda.bat"),
-        (Join-Path $env:USERPROFILE "anaconda3\Scripts\conda.exe"),
-        (Join-Path $env:USERPROFILE "anaconda3\condabin\conda.bat")
-    )
-
-    foreach ($Path in $CommonPaths) {
-        if (Test-Path $Path) {
-            return $Path
-        }
-    }
-
-    return $null
-}
-
-# Find Conda inside the private Miniconda directory.
-function Find-PrivateConda {
-    param([Parameter(Mandatory = $true)][string]$InstallDir)
-
-    $Candidates = @(
-        (Join-Path $InstallDir "Scripts\conda.exe"),
-        (Join-Path $InstallDir "condabin\conda.bat"),
-        (Join-Path $InstallDir "_conda.exe")
-    )
-
-    foreach ($Path in $Candidates) {
-        if (Test-Path $Path) {
-            return $Path
-        }
-    }
-
-    return $null
-}
-
 # Install uv under .odia/tools/bin when it is not already there.
 function Install-Uv {
     $InstallDir = Join-Path $StateDir "tools\bin"
@@ -118,46 +74,6 @@ function Install-Uv {
     return $UvCommand
 }
 
-# Install a private Miniconda under .odia/tools/miniconda3.
-function Install-Miniconda {
-    $InstallDir = Join-Path $StateDir "tools\miniconda3"
-    $CondaCommand = Find-PrivateConda $InstallDir
-
-    if ($null -ne $CondaCommand) {
-        return $CondaCommand
-    }
-    if (Test-Path $InstallDir) {
-        throw "$InstallDir exists but does not contain Conda."
-    }
-
-    $Installer = Join-Path ([IO.Path]::GetTempPath()) "odia-miniconda-install.exe"
-
-    try {
-        Write-Host "Installing Miniconda into $InstallDir..."
-        Invoke-WebRequest -UseBasicParsing -Uri "https://repo.anaconda.com/miniconda/Miniconda3-latest-Windows-x86_64.exe" -OutFile $Installer
-
-        New-Item -ItemType Directory -Force -Path (Split-Path -Parent $InstallDir) | Out-Null
-
-        # /S installs silently. /D chooses the installation directory.
-        $InstallerArguments = "/InstallationType=JustMe /RegisterPython=0 /AddToPath=0 /S /D=$InstallDir"
-        $Process = Start-Process -FilePath $Installer -ArgumentList $InstallerArguments -Wait -PassThru
-
-        if ($Process.ExitCode -ne 0) {
-            throw "Miniconda installation failed."
-        }
-    }
-    finally {
-        Remove-Item $Installer -Force -ErrorAction SilentlyContinue
-    }
-
-    $CondaCommand = Find-PrivateConda $InstallDir
-    if ($null -eq $CondaCommand) {
-        throw "Miniconda installation did not create a Conda command."
-    }
-
-    return $CondaCommand
-}
-
 # Prepare the project with uv, then launch ODIA.
 function Start-WithUv {
     $UvCommand = Install-Uv
@@ -184,58 +100,6 @@ function Start-WithUv {
     Write-Host
     Write-Host "Environment ready. Starting ODIA..."
     & $UvCommand run --no-dev odia
-    exit $LASTEXITCODE
-}
-
-# Prepare one Conda environment, then launch ODIA.
-function Start-WithConda {
-    param(
-        [Parameter(Mandatory = $true)][string]$CondaCommand,
-        [Parameter(Mandatory = $true)][string]$EnvironmentDir
-    )
-
-    # These cache settings exist only while this setup process is running.
-    $env:CONDA_PKGS_DIRS = Join-Path $StateDir "caches\conda"
-    $env:PIP_CACHE_DIR = Join-Path $StateDir "caches\pip"
-    New-Item -ItemType Directory -Force -Path $env:CONDA_PKGS_DIRS, $env:PIP_CACHE_DIR | Out-Null
-
-    Write-Host "Preparing the Python 3.11 environment..."
-    & $CondaCommand run --prefix $EnvironmentDir python -c "import sys; raise SystemExit(sys.version_info[:2] != (3, 11))" *> $null
-    if ($LASTEXITCODE -ne 0) {
-        Invoke-Program $CondaCommand @(
-            "create", "--prefix", $EnvironmentDir,
-            "--override-channels", "--channel", "conda-forge",
-            "python=3.11", "pip", "--yes"
-        )
-    }
-
-    Write-Host "Installing Python dependencies..."
-    Invoke-Program $CondaCommand @(
-        "run", "--prefix", $EnvironmentDir,
-        "python", "-m", "pip", "install", "--requirement", "requirements.txt"
-    )
-
-    Write-Host "Installing ODIA..."
-    Invoke-Program $CondaCommand @(
-        "run", "--prefix", $EnvironmentDir,
-        "python", "-m", "pip", "install", "--no-deps", "--editable", "."
-    )
-
-    Write-Host "Downloading required models..."
-    Invoke-Program $CondaCommand @(
-        "run", "--prefix", $EnvironmentDir,
-        "python", "bootstrap/tools/download_models.py"
-    )
-
-    Write-Host "Verifying the environment..."
-    Invoke-Program $CondaCommand @(
-        "run", "--prefix", $EnvironmentDir,
-        "python", "bootstrap/tools/verify_environment.py"
-    )
-
-    Write-Host
-    Write-Host "Environment ready. Starting ODIA..."
-    & $CondaCommand run --prefix $EnvironmentDir odia
     exit $LASTEXITCODE
 }
 

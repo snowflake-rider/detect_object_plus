@@ -9,11 +9,11 @@ from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
-from detect_objects.distributed.comm import receive_classes, send_classes
+from odia.distributed.comm import receive_classes, send_classes
 
 
 class SendClassesTests(unittest.TestCase):
-    @patch("detect_objects.distributed.comm.urlopen")
+    @patch("odia.distributed.comm.urlopen")
     def test_posts_class_names_to_classes_endpoint(self, mock_urlopen) -> None:
         response = MagicMock()
         mock_urlopen.return_value.__enter__.return_value = response

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import subprocess
 import tarfile
@@ -11,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from detect_objects.story.generator import (
+from odia.story.generator import (
     CodexStoryGenerator,
     SshCodexStoryGenerator,
     create_story_generator,
@@ -131,6 +132,7 @@ class CodexStoryGeneratorTests(unittest.TestCase):
             self.assertIn("2 to 3 short, creative sentences", runner.prompt)
             self.assertNotIn("crops/bicycle.png", runner.prompt)
 
+    @unittest.skipUnless(os.name == "posix", "Unix executable and PATH integration")
     def test_finds_codex_and_its_runtime_when_app_path_is_restricted(self) -> None:
         with tempfile.TemporaryDirectory() as temporary_directory:
             root = Path(temporary_directory)

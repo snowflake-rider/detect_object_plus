@@ -2,7 +2,7 @@
 
 import unittest
 
-from detect_objects.distributed.model_handlers import EchoHandler, _required_base64
+from odia.distributed.model_handlers import EchoHandler, _required_base64
 
 
 class EchoHandlerTests(unittest.TestCase):

@@ -6,8 +6,8 @@ from types import ModuleType
 import unittest
 from unittest.mock import MagicMock, patch
 
-from detect_objects.distributed import whisper_node
-from detect_objects.distributed.whisper_node import (
+from odia.distributed import whisper_node
+from odia.distributed.whisper_node import (
     main,
     process_transcript,
     run_whisper_node,
@@ -50,7 +50,7 @@ class ProcessTranscriptTests(unittest.TestCase):
 
 class RunWhisperNodeTests(unittest.TestCase):
     @patch.object(whisper_node, "process_transcript")
-    @patch.object(whisper_node, "Text_Manager")
+    @patch.object(whisper_node, "ObjectCommandParser")
     def test_processes_transcripts_and_closes_manager(
         self,
         text_manager_class,
@@ -64,18 +64,12 @@ class RunWhisperNodeTests(unittest.TestCase):
             KeyboardInterrupt,
         ]
         whisper_manager_class = MagicMock(return_value=whisper_manager)
-        whisper_module = ModuleType(
-            "detect_objects.voice_text_convert.mic_whisper_manager"
-        )
-        whisper_module.Whisper_Audio_Manager = whisper_manager_class
+        whisper_module = ModuleType("odia.speech.whisper")
+        whisper_module.WhisperAudioManager = whisper_manager_class
 
         with patch.dict(
             sys.modules,
-            {
-                "detect_objects.voice_text_convert.mic_whisper_manager": (
-                    whisper_module
-                )
-            },
+            {"odia.speech.whisper": (whisper_module)},
         ):
             run_whisper_node(
                 "http://192.168.1.10:8000",

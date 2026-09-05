@@ -1,14 +1,3 @@
-# uv environment management
+# uv 환경
 
-- Python version: 3.11
-- Dependency metadata: `pyproject.toml`
-- Locked versions: `uv.lock`
-
-## Run
-
-```shell
-./bootstrap/setup.sh uv
-```
-
-See [`bootstrap/README.md`](../../bootstrap/README.md) for the Conda path and
-new-machine instructions.
+현재 설치 방법과 데이터 위치는 [설치 문서](../setup.md)에 통합했습니다.

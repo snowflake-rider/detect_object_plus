@@ -4,11 +4,11 @@ from threading import Thread
 import time
 import unittest
 
-from detect_objects.distributed.client import ClusterClient, ClusterHTTPError
-from detect_objects.distributed.coordinator import CoordinatorServer
-from detect_objects.distributed.model_handlers import EchoHandler
-from detect_objects.distributed.scheduler import Scheduler
-from detect_objects.distributed.worker import ClusterWorker
+from odia.distributed.client import ClusterClient, ClusterHTTPError
+from odia.distributed.coordinator import CoordinatorServer
+from odia.distributed.model_handlers import EchoHandler
+from odia.distributed.scheduler import Scheduler
+from odia.distributed.worker import ClusterWorker
 
 
 class ClusterHTTPTests(unittest.TestCase):

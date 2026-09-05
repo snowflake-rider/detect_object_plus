@@ -6,12 +6,12 @@ from types import ModuleType
 import unittest
 from unittest.mock import MagicMock, patch
 
-from detect_objects.distributed import yolo_node
-from detect_objects.distributed.yolo_node import main, run_yolo_node, update_classes
+from odia.distributed import yolo_node
+from odia.distributed.yolo_node import main, run_yolo_node, update_classes
 
 
 class UpdateClassesTests(unittest.TestCase):
-    @patch("detect_objects.distributed.yolo_node.time.perf_counter", return_value=12.5)
+    @patch("odia.distributed.yolo_node.time.perf_counter", return_value=12.5)
     def test_adds_class_names_to_empty_queue(self, _mock_time) -> None:
         class_queue = queue.Queue(maxsize=1)
 
@@ -19,7 +19,7 @@ class UpdateClassesTests(unittest.TestCase):
 
         self.assertEqual(class_queue.get_nowait(), (["person"], 12.5))
 
-    @patch("detect_objects.distributed.yolo_node.time.perf_counter", return_value=20.0)
+    @patch("odia.distributed.yolo_node.time.perf_counter", return_value=20.0)
     def test_replaces_old_class_names(self, _mock_time) -> None:
         class_queue = queue.Queue(maxsize=1)
         class_queue.put_nowait((["car"], 10.0))
@@ -34,8 +34,10 @@ class UpdateClassesTests(unittest.TestCase):
 
 class RunYoloNodeTests(unittest.TestCase):
     @patch.object(yolo_node, "receive_classes")
-    @patch.object(yolo_node, "Text_Manager")
-    def test_connects_receiver_to_camera(self, text_manager_class, receive_classes) -> None:
+    @patch.object(yolo_node, "ObjectCommandParser")
+    def test_connects_receiver_to_camera(
+        self, text_manager_class, receive_classes
+    ) -> None:
         text_manager = text_manager_class.return_value.__enter__.return_value
         text_manager.get_supported_yolo_classes.return_value = ["person", "backpack"]
 
@@ -46,12 +48,12 @@ class RunYoloNodeTests(unittest.TestCase):
 
         camera_manager = MagicMock()
         camera_manager_class = MagicMock(return_value=camera_manager)
-        camera_module = ModuleType("detect_objects.camera_cv.camera_cv")
-        camera_module.Camera_Manager = camera_manager_class
+        camera_module = ModuleType("odia.vision.camera")
+        camera_module.CameraManager = camera_manager_class
 
         with patch.dict(
             sys.modules,
-            {"detect_objects.camera_cv.camera_cv": camera_module},
+            {"odia.vision.camera": camera_module},
         ):
             run_yolo_node("127.0.0.1", 8000, camera_index=3)
 

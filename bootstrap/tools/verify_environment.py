@@ -8,14 +8,13 @@ import sys
 from pathlib import Path
 
 REQUIRED_MODULES = (
-    "detect_objects",
+    "odia",
     "cv2",
     "cv2_enumerate_cameras",
     "numpy",
     "PySide6",
     "sounddevice",
     "soundfile",
-    "textual",
     "torch",
     "ultralytics",
     "whisper",
@@ -50,12 +49,12 @@ def main() -> int:
     # resolves symbolic links when possible.
     #
     # Example resolved path:
-    #   /project/detect_objects/bootstrap/tools/verify_environment.py
+    #   /project/odia/bootstrap/tools/verify_environment.py
     #
     # parents contains every directory above the file:
-    #   parents[0] = /project/detect_objects/bootstrap/tools
-    #   parents[1] = /project/detect_objects/bootstrap
-    #   parents[2] = /project/detect_objects        <- project root
+    #   parents[0] = /project/odia/bootstrap/tools
+    #   parents[1] = /project/odia/bootstrap
+    #   parents[2] = /project/odia        <- project root
     #
     # Therefore, this starts with the current file and walks up three directory
     # levels to find the project root, regardless of the current shell directory.
@@ -64,20 +63,20 @@ def main() -> int:
     # These repository files are required by setup and the device tests.
     # For Path objects, / joins path components; it does not perform division.
     # This expression:
-    #   project_root / "config" / "models.toml"
+    #   project_root / "src" / "odia" / "resources" / "models.toml"
     # constructs:
-    #   /project/detect_objects/config/models.toml
+    #   /project/odia/src/odia/resources/models.toml
     # Path chooses the correct path separator for the operating system.
     required_files = [
-        project_root / "config" / "models.toml",
-        project_root / "samples" / "audio" / "cat_meow.wav",
+        project_root / "src" / "odia" / "resources" / "models.toml",
+        project_root / "src" / "odia" / "resources" / "cat_meow.wav",
     ]
 
     # The model configuration determines where the YOLO weights should exist.
     # If configuration cannot be imported or read, record the error and keep
     # checking the other files.
     try:
-        from detect_objects.models.model_config import (
+        from odia.models.model_config import (
             configured_yolo_world_weights_path,
         )
 
@@ -99,7 +98,7 @@ def main() -> int:
     # All checks passed, so print useful environment details and return 0.
     print(f"Python: {sys.version.split()[0]}")
     print(f"Platform: {platform.system()} {platform.machine()}")
-    print(f"Project package: {importlib.util.find_spec('detect_objects').origin}")
+    print(f"Project package: {importlib.util.find_spec('odia').origin}")
     print("Environment verification passed.")
     return 0
 

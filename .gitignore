@@ -101,3 +101,5 @@ doom_yolo_prototype/
 
 # Local Codex work artifacts
 .codex*
+
+!src/odia/resources/*.wav

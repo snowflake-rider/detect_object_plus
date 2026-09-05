@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 import cv2
 import numpy as np
 
-from detect_objects.distributed.remote_inference import RemoteInference
+from odia.distributed.remote_inference import RemoteInference
 
 
 class RemoteInferenceTests(unittest.TestCase):

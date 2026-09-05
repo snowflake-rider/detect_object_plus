@@ -14,7 +14,7 @@ set -euo pipefail
 
 # ----- Step 2: Find the bootstrap directory and project root -----
 
-# BASH_SOURCE[0] is this script's path. (e.g. ../detect_objects/bootstrap/setup.sh)
+# BASH_SOURCE[0] is this script's path. (e.g. ../odia/bootstrap/setup.sh)
 # dirname removes "setup.sh", then cd enters bootstrap/ and pwd returns its full path.
 bootstrap_dir="$(
     cd "$(dirname "${BASH_SOURCE[0]}")" &&

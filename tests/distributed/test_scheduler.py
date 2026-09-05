@@ -2,7 +2,7 @@
 
 import unittest
 
-from detect_objects.distributed.scheduler import (
+from odia.distributed.scheduler import (
     JobOwnershipError,
     Scheduler,
 )
@@ -43,9 +43,7 @@ class SchedulerTests(unittest.TestCase):
             payload={"audio": "bytes"},
         )
 
-        self.assertIsNone(
-            self.scheduler.claim(vision_worker.id, "vision:yolo")
-        )
+        self.assertIsNone(self.scheduler.claim(vision_worker.id, "vision:yolo"))
         claimed = self.scheduler.claim(voice_worker.id, "voice:whisper")
 
         self.assertEqual(claimed.id, job.id)

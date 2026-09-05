@@ -12,18 +12,18 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QFrame, QLabel, QLineEdit, QPushButton
 
-from detect_objects.device_setup.audio import (
+from odia.devices.audio import (
     AudioInput,
     AudioInputInfo,
     AudioOutput,
     AudioOutputInfo,
 )
-from detect_objects.device_setup.camera import Camera
-from detect_objects.device_setup.context import Context
-from detect_objects.device_setup.environment import Environment
-from detect_objects.desktop.fake_video import FakeVideoStream
-from detect_objects.desktop.runtime_window import RuntimeWindow
-from detect_objects.models.catalog import ModelSelection
+from odia.devices.camera import Camera
+from odia.devices.context import Context
+from odia.devices.environment import Environment
+from odia.desktop.fake_video import FakeVideoStream
+from odia.desktop.runtime_window import RuntimeWindow
+from odia.models.catalog import ModelSelection
 
 
 class RuntimeWindowTests(unittest.TestCase):

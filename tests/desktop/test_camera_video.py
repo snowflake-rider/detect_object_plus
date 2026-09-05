@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import threading
 import time
 import unittest
 
@@ -14,8 +15,8 @@ from PySide6.QtGui import QColor
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from detect_objects.desktop.camera_video import CameraVideoStream
-from detect_objects.desktop.yolo_detection import Detection
+from odia.desktop.camera_video import CameraVideoStream
+from odia.desktop.yolo_detection import Detection
 
 
 class MemoryCapture:
@@ -110,6 +111,7 @@ class CameraVideoStreamTests(unittest.TestCase):
         stream.start()
         self.wait_until(lambda: bool(received_frames))
         stream.stop()
+        self.assertTrue(stream.wait(2000))
         self.application.processEvents()
 
         self.assertEqual(capture_factory.calls, [(3, 1200)])
@@ -144,6 +146,7 @@ class CameraVideoStreamTests(unittest.TestCase):
         stream.start()
         self.wait_until(lambda: detector.processed_frames >= 1)
         stream.stop()
+        self.assertTrue(stream.wait(2000))
         self.application.processEvents()
 
         self.assertTrue(detector.loaded)
@@ -181,12 +184,157 @@ class CameraVideoStreamTests(unittest.TestCase):
         stream.start()
         self.wait_until(lambda: detector.active_classes is not None)
         stream.stop()
+        self.assertTrue(stream.wait(2000))
         self.application.processEvents()
 
         self.assertIsNone(stream.pending_classes)
         self.assertEqual(detector.active_classes, ("person", "backpack"))
         self.assertIn((), queue_updates)
         self.assertIn(("person", "backpack"), active_updates)
+
+
+class CameraLifecycleTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.application = QApplication.instance() or QApplication([])
+
+    def test_stop_during_model_load_is_nonblocking_and_releases_model(self):
+        entered = threading.Event()
+        release = threading.Event()
+
+        class SlowDetector(MemoryDetector):
+            def load(self):
+                entered.set()
+                release.wait(3)
+                super().load()
+
+        detector = SlowDetector()
+        factory = RecordingCaptureFactory(
+            MemoryCapture(np.zeros((4, 4, 3), dtype=np.uint8))
+        )
+        stream = CameraVideoStream(
+            index=0,
+            backend=0,
+            name="Camera",
+            capture_factory=factory,
+            detector=detector,
+        )
+        stream.start()
+        CameraVideoStreamTests.wait_until(entered.is_set)
+        try:
+            started = time.monotonic()
+            stream.stop()
+            self.assertLess(time.monotonic() - started, 0.1)
+            self.assertTrue(stream.is_running)
+        finally:
+            release.set()
+            self.assertTrue(stream.wait(3000))
+        self.assertTrue(detector.closed)
+        self.assertEqual(factory.calls, [])
+
+    def test_camera_open_failure_releases_model_and_allows_restart(self):
+        capture = MemoryCapture(np.zeros((4, 4, 3), dtype=np.uint8), opened=False)
+        detector = MemoryDetector()
+        stream = CameraVideoStream(
+            index=0,
+            backend=0,
+            name="Camera",
+            capture_factory=RecordingCaptureFactory(capture),
+            detector=detector,
+        )
+        stream.start()
+        self.assertTrue(stream.wait(3000))
+        self.assertTrue(detector.closed)
+        self.assertTrue(capture.released)
+        capture.opened = True
+        stream.set_classes(("person",))
+        stream.start()
+        CameraVideoStreamTests.wait_until(lambda: detector.processed_frames > 0)
+        stream.stop()
+        self.assertTrue(stream.wait(3000))
+        self.assertEqual(detector.active_classes, ("person",))
+
+    def test_camera_read_error_releases_resources(self):
+        class BrokenCapture(MemoryCapture):
+            def read(self):
+                return False, None
+
+        capture = BrokenCapture(np.zeros((4, 4, 3), dtype=np.uint8))
+        detector = MemoryDetector()
+        stream = CameraVideoStream(
+            index=0,
+            backend=0,
+            name="Camera",
+            capture_factory=RecordingCaptureFactory(capture),
+            detector=detector,
+        )
+        errors = []
+        stream.error.connect(errors.append)
+        stream.start()
+        self.assertTrue(stream.wait(3000))
+        self.application.processEvents()
+        self.assertTrue(capture.released)
+        self.assertTrue(detector.closed)
+        self.assertTrue(any("stopped providing frames" in error for error in errors))
+
+    def test_latest_command_wins_when_loading_or_restarting(self):
+        for restart in (False, True):
+            with self.subTest(restart=restart):
+                detector = MemoryDetector()
+                stream = CameraVideoStream(
+                    index=0,
+                    backend=0,
+                    name="Camera",
+                    capture_factory=lambda *_: MemoryCapture(
+                        np.zeros((4, 4, 3), dtype=np.uint8)
+                    ),
+                    detector=detector,
+                )
+                stream.set_classes(("person",))
+                if restart:
+                    stream.start()
+                    try:
+                        CameraVideoStreamTests.wait_until(
+                            lambda: detector.active_classes == ("person",)
+                        )
+                        self.assertEqual(detector.active_classes, ("person",))
+                    finally:
+                        stream.stop()
+                        self.assertTrue(stream.wait(3000))
+                    self.assertIsNone(stream.pending_classes)
+
+                entered = threading.Event()
+                release = threading.Event()
+                original_lock = stream._pending_classes_lock
+
+                class InterleavedLock:
+                    """Queue a newer UI command before the worker takes the lock."""
+
+                    def __enter__(self):
+                        if stream.currentThread() is stream and not entered.is_set():
+                            entered.set()
+                            if not release.wait(3):
+                                raise RuntimeError("Timed out releasing camera worker")
+                        return original_lock.__enter__()
+
+                    def __exit__(self, *args):
+                        return original_lock.__exit__(*args)
+
+                stream._pending_classes_lock = InterleavedLock()
+                stream.start()
+                try:
+                    self.assertTrue(entered.wait(3))
+                    stream.set_classes(("chair",))
+                    self.assertEqual(stream.pending_classes, ("chair",))
+                    release.set()
+                    CameraVideoStreamTests.wait_until(
+                        lambda: detector.active_classes == ("chair",)
+                    )
+                    self.assertEqual(detector.active_classes, ("chair",))
+                finally:
+                    release.set()
+                    stream.stop()
+                    self.assertTrue(stream.wait(3000))
 
 
 if __name__ == "__main__":

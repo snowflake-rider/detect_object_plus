@@ -1,0 +1,4 @@
+[vision.yolo_world]
+weights = "models/yolov8s-worldv2.pt"
+confidence = 0.65
+image_size = [640, 640]

@@ -10,8 +10,8 @@ import unittest
 
 from PySide6.QtGui import QColor, QImage
 
-from detect_objects.desktop.yolo_detection import Detection
-from detect_objects.story.session import SessionRecorder
+from odia.desktop.yolo_detection import Detection
+from odia.story.session import SessionRecorder
 
 
 class SessionRecorderTests(unittest.TestCase):

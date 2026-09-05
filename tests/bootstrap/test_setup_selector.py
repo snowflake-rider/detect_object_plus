@@ -14,8 +14,6 @@ from bootstrap.tools.verify_environment import REQUIRED_MODULES
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 SETUP_SCRIPT = PROJECT_ROOT / "bootstrap" / "setup.sh"
 WINDOWS_SETUP_SCRIPT = PROJECT_ROOT / "bootstrap" / "setup.ps1"
-CONDA_MANAGER = PROJECT_ROOT / "bootstrap" / "managers" / "conda.sh"
-MINICONDA_MANAGER = PROJECT_ROOT / "bootstrap" / "managers" / "miniconda.sh"
 
 
 class SetupSelectorTests(unittest.TestCase):
@@ -24,6 +22,8 @@ class SetupSelectorTests(unittest.TestCase):
         *arguments: str,
         environment: dict[str, str] | None = None,
     ) -> subprocess.CompletedProcess[str]:
+        if os.name != "posix":
+            self.skipTest("setup.sh integration requires macOS or Linux")
         return subprocess.run(
             ["bash", str(SETUP_SCRIPT), *arguments],
             cwd=PROJECT_ROOT,
@@ -126,12 +126,28 @@ class SetupSelectorTests(unittest.TestCase):
 
         self.assertIn("PySide6", REQUIRED_MODULES)
 
-    def test_conda_uses_private_miniconda_as_a_fallback(self) -> None:
-        conda_manager = CONDA_MANAGER.read_text(encoding="utf-8")
-        miniconda_manager = MINICONDA_MANAGER.read_text(encoding="utf-8")
+    @unittest.skipUnless(os.name == "nt", "Windows PowerShell integration")
+    def test_windows_conda_rejection_exits_before_environment_setup(self) -> None:
+        result = subprocess.run(
+            [
+                "powershell.exe",
+                "-NoProfile",
+                "-ExecutionPolicy",
+                "Bypass",
+                "-File",
+                str(WINDOWS_SETUP_SCRIPT),
+                "-Manager",
+                "conda",
+            ],
+            cwd=PROJECT_ROOT,
+            check=False,
+            capture_output=True,
+            text=True,
+        )
 
-        self.assertIn('exec "${bootstrap_dir}/managers/miniconda.sh"', conda_manager)
-        self.assertIn('conda_env_dir="${state_dir}/envs/conda"', miniconda_manager)
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("Conda setup is temporarily disabled", result.stderr)
+        self.assertNotIn("Preparing the project-local environment", result.stdout)
 
     def test_windows_entrypoint_defaults_to_uv_and_disables_conda(self) -> None:
         script = WINDOWS_SETUP_SCRIPT.read_text(encoding="utf-8")

@@ -8,7 +8,7 @@ import numpy as np
 import torch
 from ultralytics.engine.results import Boxes
 
-from detect_objects.desktop.yolo_detection import (
+from odia.desktop.yolo_detection import (
     DETECTION_COLOR,
     Detection,
     YoloDetector,
@@ -109,3 +109,26 @@ class YoloDetectionTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class DetectorFailureTests(unittest.TestCase):
+    def test_failed_cache_preparation_releases_partially_loaded_model(self):
+        from unittest.mock import Mock
+        from odia.desktop.yolo_detection import YoloDetector
+
+        manager = Mock()
+        manager.cache_class_embeddings.side_effect = RuntimeError("cache failed")
+        detector = YoloDetector(
+            "yolo_world_v2_small", manager_factory=lambda _: manager
+        )
+        with self.assertRaisesRegex(RuntimeError, "cache failed"):
+            detector.load()
+        manager.close.assert_called_once()
+        manager.cache_class_embeddings.side_effect = None
+        detector.load()
+        detector.close()
+        self.assertEqual(manager.close.call_count, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

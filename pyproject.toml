@@ -3,7 +3,7 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "detect-objects"
+name = "odia"
 version = "0.1.0"
 description = "Real-time object detection with OpenCV and YOLO-World"
 readme = "README.md"
@@ -17,24 +17,25 @@ dependencies = [
     "PySide6==6.11.1",
     "sounddevice==0.5.5",
     "soundfile==0.13.1",
-    "textual>=8.2.8",
     "torch==2.13.0",
     "torchvision==0.28.0",
     "ultralytics==8.4.107",
 ]
 
 [project.scripts]
-odia = "detect_objects.main:main"
-odia-cluster = "detect_objects.distributed.client:main"
-odia-coordinator = "detect_objects.distributed.coordinator:main"
-odia-worker = "detect_objects.distributed.worker:main"
+odia = "odia.main:main"
+odia-cluster = "odia.distributed.client:main"
+odia-coordinator = "odia.distributed.coordinator:main"
+odia-worker = "odia.distributed.worker:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-"detect_objects.voice_text_convert" = ["*.json"]
-"detect_objects.story" = ["*.json"]
+"odia" = ["resources/*.toml", "resources/*.wav"]
+"odia.speech" = ["*.json"]
+"odia.story" = ["*.json"]
+"odia.desktop" = ["*.qss"]
 
 [dependency-groups]
 dev = [
@@ -43,4 +44,5 @@ dev = [
     "jupyterlab>=4.4",
     "nbclient>=0.10",
     "nbformat>=5.10",
+    "pyflakes>=3.4.0",
 ]

@@ -23,11 +23,11 @@ from PySide6.QtWidgets import (
     QPushButton,
 )
 
-from detect_objects.desktop.fake_video import FakeVideoStream
-from detect_objects.desktop.runtime_window import RuntimeWindow
-from detect_objects.desktop.yolo_detection import Detection
-from detect_objects.story.generator import StoryResult
-from detect_objects.story.session import SessionRecorder
+from odia.desktop.fake_video import FakeVideoStream
+from odia.desktop.runtime_window import RuntimeWindow
+from odia.desktop.yolo_detection import Detection
+from odia.story.generator import StoryResult
+from odia.story.session import SessionRecorder
 
 
 class RecordingStoryGenerator:

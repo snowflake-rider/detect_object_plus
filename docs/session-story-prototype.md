@@ -1,39 +1,26 @@
-# Session story prototype
+# 세션 Crop과 Story
 
-The Desktop app can collect YOLO detections that match the latest typed or
-Whisper instruction and turn the session into a short visual story.
+1. 카메라 탐지 화면에서 찾을 객체를 입력하거나 말합니다.
+2. 요청한 객체가 보이면 기본 3초 간격 제한을 적용해 객체 Crop을 저장합니다.
+3. 갤러리에서 Story에 사용할 Crop을 선택합니다. 제외하거나 삭제할 수 있습니다.
+4. Story를 누르면 선택한 이미지와 이벤트를 인증된 Codex CLI에 전달합니다.
+5. 성공하면 제목·이야기·대표 이미지와 `story.json`을 저장합니다.
 
-## Demo flow
-
-1. Confirm that Codex CLI is installed and authenticated with
-   `codex login status`.
-2. Start the ODIA Desktop app and start Whisper listening.
-3. Say an object instruction such as `사람을 찾아줘`.
-4. Let the requested object appear in the camera. Matching frames are saved
-   with a three-second cooldown.
-5. Click **Story**. The UI stays responsive while Codex reads `events.json`
-   and the session snapshots.
-6. The generated title, short story, and one representative snapshot appear
-   in the command dock.
-
-Session artifacts are written under `outputs/story_sessions/<session-id>/`:
+기본 저장 위치는 `~/.odia/story_sessions/<session-id>/`입니다.
+`ODIA_DATA_DIR`을 지정하면 그 아래에 저장합니다.
 
 ```text
 events.json
-snapshots/*.png
+crops/*.png
 story.json
 ```
 
-Codex runs ephemerally with a read-only sandbox. Story generation requires at
-least one matching snapshot and uses the account already authenticated by the
-local Codex CLI.
+로컬 경로는 `codex exec`를 임시 세션과 읽기 전용 샌드박스로 호출합니다.
+외부 모델 처리에는 인증된 Codex 계정이 사용되므로 핵심 로컬 객체 탐지와
+데이터 흐름이 다릅니다. 선택한 이미지에 포함된 사람이나 주변 환경도 전송 대상입니다.
+Story를 사용하지 않아도 객체 탐지와 음성/텍스트 제어는 동작합니다.
 
-If ODIA and Codex run on different machines, launch ODIA with an SSH target:
-
-```bash
-./bootstrap/setup.sh uv --codex-ssh codex-mac
-```
-
-Setup checks key-based SSH access and the remote Codex login. Story artifacts
-are streamed to a temporary remote directory for that request and removed when
-the remote command exits.
+원격 실행은 `ODIA_CODEX_SSH_TARGET` 또는 bootstrap의 `--codex-ssh`로 설정합니다.
+선택 자료를 요청별 임시 원격 디렉터리에 전송하고 명령 종료 시 정리합니다.
+Story 생성의 기본 명령 제한 시간은 120초입니다. 생성 중 Settings/종료 요청 시
+창을 멈추지 않고 해당 요청이 끝날 때까지 Stopping 상태로 기다립니다.

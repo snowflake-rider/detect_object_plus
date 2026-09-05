@@ -11,7 +11,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 from PySide6.QtGui import QColor
 
-from detect_objects.desktop.frame_image import frame_to_qimage
+from odia.desktop.frame_image import frame_to_qimage
 
 
 class FrameImageTests(unittest.TestCase):

@@ -13,7 +13,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from detect_objects.desktop.fake_video import FakeVideoStream, create_fake_frame
+from odia.desktop.fake_video import FakeVideoStream, create_fake_frame
 
 
 class FakeVideoTests(unittest.TestCase):
