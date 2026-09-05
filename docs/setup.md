@@ -1,8 +1,8 @@
 # 설치와 실행
 
-Python 3.11과 uv를 사용합니다. 저장소 루트에서 실행하세요.
+현재 지원 대상은 macOS입니다. Python 3.11과 uv를 사용하며 저장소 루트에서 실행합니다.
 
-## macOS / Linux
+## macOS
 
 ```bash
 uv sync --locked
@@ -18,20 +18,7 @@ uv run detect_obj
 
 자동 설치는 프로젝트 `.odia/` 아래에 Python 환경과 설치 도구를 둡니다.
 애플리케이션 데이터(모델·Crop)는 `~/.odia/` 또는 `ODIA_DATA_DIR`에 둡니다.
-Conda 설치 경로는 지원하지 않습니다. Linux에서 PortAudio 공유 라이브러리와
-Qt/OpenGL 시스템 라이브러리가 필요할 수 있습니다. Ubuntu CI에서는
-`libportaudio2 libegl1 libgl1`을 설치합니다.
-
-## Windows PowerShell
-
-```powershell
-uv sync --locked
-uv run python -m bootstrap.tools.download_models
-uv run detect_obj
-```
-
-자동 설치는 `powershell -ExecutionPolicy Bypass -File .\bootstrap\setup.ps1 -Manager uv`입니다.
-설치 스크립트 검사가 실제 Windows 카메라·오디오 성공을 의미하지는 않습니다.
+Conda 설치 경로는 지원하지 않습니다. Windows·Linux 지원은 현재 검증 범위에 포함하지 않습니다.
 
 ## 첫 실행
 
@@ -54,7 +41,6 @@ ODIA_DATA_DIR="$PWD/.odia/data" uv run detect_obj
 ```
 
 다운로드 명령에도 동일한 `ODIA_DATA_DIR`을 지정해야 합니다.
-PowerShell에서는 `$env:ODIA_DATA_DIR = "$PWD/.odia/data"`로 설정합니다.
 
 ## 선택적 원격 Story
 

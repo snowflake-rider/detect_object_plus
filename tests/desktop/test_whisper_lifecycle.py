@@ -7,7 +7,6 @@ import time
 import unittest
 
 from PySide6.QtCore import QSettings, QTimer
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from shiboken6 import isValid
 
@@ -139,7 +138,7 @@ class WhisperLifecycleTests(unittest.TestCase):
                     started = time.monotonic()
                     window.close() if action == "close" else window.show_settings()
                     self.assertLess(time.monotonic() - started, 0.1)
-                    QTest.qWait(60)
+                    wait_until(lambda: bool(heartbeat), timeout=1)
                     self.assertTrue(heartbeat)
                     self.assertIs(window.runtime, runtime)
                     self.assertTrue(window.isVisible())

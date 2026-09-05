@@ -7,7 +7,6 @@ import time
 import unittest
 from unittest.mock import patch
 from PySide6.QtCore import QSettings, QTimer
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 from odia.desktop.app import ApplicationWindow
 from odia.desktop.fake_video import FakeVideoStream
@@ -125,7 +124,7 @@ class ApplicationTests(unittest.TestCase):
             started = time.monotonic()
             self.window.close()
             self.assertLess(time.monotonic() - started, 0.1)
-            QTest.qWait(50)
+            wait_until(lambda: bool(heartbeat), timeout=1)
             self.assertGreater(len(heartbeat), 0)
             self.assertTrue(self.window.isVisible())
             release.set()

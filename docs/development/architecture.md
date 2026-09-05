@@ -60,12 +60,8 @@ QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 ```
 
-PowerShell:
-
-```powershell
-$env:QT_QPA_PLATFORM = "offscreen"
-uv run python -m unittest discover -v
-```
+현재 지원·개발·CI 대상은 macOS입니다. 다른 OS용 기존 코드가 남아 있어도
+현재 지원을 의미하지 않습니다.
 
 테스트는 임시 설정 저장소·합성 카메라·주입한 모델/Story 경계를 사용합니다.
 실제 카메라·마이크·GPU·Codex 실행은 별도 검증 결과로 기록합니다.

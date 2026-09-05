@@ -5,6 +5,7 @@ Date: 2026-09-05
 Baseline: 4ffbd2f06d7e03e2b53e1c2b8bb5fd7207d85bf3
 Mode: Builder
 Authorization: The user approved all recommendations and requested implementation through verification.
+Platform update: macOS only first; current development, support and CI target is macOS.
 
 ## Outcome and boundaries
 

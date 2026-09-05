@@ -21,10 +21,10 @@
 진입점 테스트를 새 앱 흐름 검사로 대체했으므로 테스트 개수만으로 커버리지
 증가율을 계산하지 않습니다. 최종 macOS 전체 테스트 소요 시간은 약 5.45초입니다.
 
-[CI](../../.github/workflows/ci.yml)는 Linux·macOS·Windows에서 같은 포맷·정적 검사·
-테스트·패키지 빌드를 실행하도록 구성했습니다. Unix 셸 테스트와 Windows
-PowerShell 테스트는 해당 OS에서만 실행합니다. 이번 로컬 작업에서 원격 CI나
-Linux·Windows의 실제 장치 동작을 실행한 것으로 간주하지 않습니다.
+[CI](../../.github/workflows/ci.yml)는 사용자의 macOS 우선 방침에 따라 **macOS만**
+포맷·정적 검사·테스트·패키지 빌드를 실행합니다. 현재 실제 장치 검증 환경도
+macOS Apple Silicon이며, 다른 OS의 실행 여부는 지원 완료를 의미하지 않습니다.
+원격 실행 결과는 저장소 Actions에서 해당 커밋 기준으로 확인합니다.
 
 ## 화면 확인
 

@@ -2,6 +2,7 @@
 
 Local, voice-controlled object detection with YOLO-World and Whisper.
 One PySide6 application handles setup, detection, stopping and reconfiguration.
+**macOS is the current supported development and CI target.**
 
 [한국어](README.md) · [Setup](docs/setup.md) · [Architecture](docs/development/architecture.md) · [Verification](docs/development/verification.md)
 

@@ -2,6 +2,7 @@
 
 한국어 음성 또는 텍스트로 탐지 대상을 선택하는 로컬 객체 탐지 앱입니다.
 **설정 → 탐지 → 중지 → 설정 변경**을 하나의 PySide6 창에서 진행합니다.
+현재 지원·개발·CI 검증 대상은 **macOS**입니다.
 
 [English](README.en.md) · [설치](docs/setup.md) · [구조와 개발](docs/development/architecture.md) · [검증 결과](docs/development/verification.md)
 
@@ -74,6 +75,6 @@ QT_QPA_PLATFORM=offscreen uv run python -m unittest discover -v
 uv build
 ```
 
-Windows PowerShell 환경 변수 설정과 CI 범위는 [개발 가이드](docs/development/architecture.md)에
+macOS 개발 환경과 CI 범위는 [개발 가이드](docs/development/architecture.md)에
 있습니다. 자동 테스트의 합성 입력 검증과 실제 하드웨어 검증은
 [검증 기록](docs/development/verification.md)에서 구분합니다.
